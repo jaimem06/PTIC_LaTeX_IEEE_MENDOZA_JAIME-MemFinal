@@ -53,10 +53,10 @@ Con esos datos se completan:
 
 ## 2. Documentos que debes aportar
 
-- [x] **Anexos A a F** (requisitos IEEE 830, arquitectura v2.0, guía de uso, plan, encuesta e informe de usabilidad): incorporados el 2 de diciembre de 2026 con letra, título y enlace a Drive (sin insertar los PDF). El índice y las instrucciones para agregar otros están en `anexos/README.md`.
+- [x] **Anexos A a G** (requisitos IEEE 830, arquitectura v2.0, guía de uso, plan de validación firmado, encuesta, declaración de uso de IA e informe de usabilidad firmado): incorporados el 2 de diciembre de 2026 con letra, título y enlace a Drive (sin insertar los PDF). Para agregar otro, añade un bloque `\anexoEnlace` en `secciones/14_anexos.tex`.
 - [ ] **Datos personales en el documento del Anexo A:** la sección «Personal involucrado» muestra teléfonos celulares y correos, y el enlace es público. Confirmar si deben quedar visibles o subir a Drive una versión sin ellos.
 - [ ] **Resumen y Abstract:** no mencionan la validación de usabilidad (SUS 75,63). Decidir si se agrega sin pasar de 250 palabras.
-- [ ] **Anexo de declaración de uso de IA:** la sección 6.6.5 lo menciona, pero no existe todavía. Debe incluir Claude Code (redacción, formato LaTeX y scripts de la evaluación simulada).
+- [x] **Declaración de uso de IA:** incorporada como Anexo F y citada en la sección 6.6.5 (2 de diciembre de 2026).
 - [ ] **Dedicatoria y agradecimientos:** todavía tienen texto de ejemplo (`03_dedicatoria.tex`, `04_agradecimientos.tex`).
 - [ ] **Certificación del director,** firmada (`main.tex`, dice "Documento pendiente de emisión").
 - [ ] **Reporte de Compilatio actualizado,** y corregir el reporte de asesorías, que muestra "None" en el tema.
@@ -75,5 +75,6 @@ Con esos datos se completan:
 
 ## 5. Repositorio de la aplicación (ArbolEc-Movil)
 
-- [ ] Hacer commit de `scripts/evaluation/` y `documentation/evaluacion-oe2/`. La tesis cita la revisión `5b10da7` y esos archivos aún no están versionados.
-- [ ] Opcional: corregir el defecto de reanudación de sesión que encontró la evaluación. Con cortes de 90 s o más, al volver a unirse se pierde lo escrito sin red. Si se corrige, repite `node scripts/evaluation/oe2-experiment.cjs` y actualiza las Tablas 13, 15 y 16.
+- [x] Scripts y resultados de la evaluación versionados en el commit `7459396` (2 de diciembre de 2026).
+- [x] Defecto de reanudación de sesión corregido en `7459396`; evaluación repetida con las mismas semillas. La tesis ya usa los valores nuevos (Tablas 14 y 17, texto de 7.2.3, Discusión, Conclusiones, Recomendaciones, Resumen y Abstract) y 422 pruebas automatizadas.
+- [ ] Opcional: decidir el tiempo de espera del líder ante cortes largos (con 180 s quedan 66 de 120 árboles como borrador) y repetir la evaluación si se cambia.

@@ -1061,7 +1061,7 @@ La Figura~\ref{fig:capturas_colaboracion} muestra la elección del papel de líd
 
 El prototipo se genera como APK para Android (arm64-v8a) mediante EAS Build, con el paquete \path{ec.arbolec.app} y la versión 1.0.0; las correcciones posteriores se distribuyen como actualizaciones OTA mediante EAS Update.
 
-El repositorio incluye pruebas automatizadas que ejecutan los módulos reales con una base SQLite en memoria y un backend simulado. Cubren la sincronización descendente y ascendente, los campos obligatorios, la guardia de coordenadas duplicadas, el contrato con la plataforma, la sesión y la cola colaborativas (con una simulación de reloj virtual y semillas reproducibles), el reporte ciudadano y las dependencias parcheadas. En noviembre de 2026, \texttt{npm test} superó 404 pruebas (34 de seguridad y 370 funcionales) y la comprobación de tipos de TypeScript. La Tabla~\ref{tab:productos_oe1} resume la evidencia de cada producto del OE1 y lo que de él verificó la evaluación del OE2.
+El repositorio incluye pruebas automatizadas que ejecutan los módulos reales con una base SQLite en memoria y un backend simulado. Cubren la sincronización descendente y ascendente, los campos obligatorios, la guardia de coordenadas duplicadas, el contrato con la plataforma, la sesión y la cola colaborativas (con una simulación de reloj virtual y semillas reproducibles), el reporte ciudadano y las dependencias parcheadas. En diciembre de 2026, tras la corrección de la reanudación de la sesión colaborativa (Sección~\ref{sec:res_impacto}), \texttt{npm test} superó 422 pruebas (34 de seguridad y 388 funcionales) y la comprobación de tipos de TypeScript. La Tabla~\ref{tab:productos_oe1} resume la evidencia de cada producto del OE1 y lo que de él verificó la evaluación del OE2.
 
 \begingroup
 \small
@@ -1085,7 +1085,7 @@ Arquitectura & Diagramas de paquetes, despliegue y secuencias de los procesos pr
 \addlinespace
 Persistencia y sincronización & Esquema SQLite, guardado, descarga, envío y reintentos; pruebas automatizadas de sincronización y del contrato con la plataforma. & Todos los registros de A y B llegaron al servidor sin diferencias con la copia local, pese a los fallos inyectados.\\
 \addlinespace
-Inventario colaborativo & Transporte TCP y edición por roles; pruebas automatizadas de sesión y cola con desconexiones simuladas. & Recuperación completa con cortes de hasta 60~s; pérdida de lo escrito sin conexión con cortes de 90~s o más.\\
+Inventario colaborativo & Transporte TCP y edición por roles; pruebas automatizadas de sesión y cola con desconexiones simuladas. & Recuperación completa con cortes de hasta 90~s, tras corregir la reanudación de la sesión; con cortes de 120 y 180~s, borradores por el tiempo de espera del líder.\\
 \addlinespace
 Reporte ciudadano & Casos de uso, secuencia, reglas de validación y antispam; pruebas automatizadas de reglas. & No forma parte de la evaluación.\\
 \addlinespace
@@ -1147,7 +1147,7 @@ El entregable de esta actividad es el conjunto de datos de transacciones de prue
 
 \subsubsection{Escenarios simulados}
 
-La ejecución simulada produjo la bitácora de cada árbol (\path{arboles.csv}) y el registro de indicadores (\path{resultados.json}), generados sobre la revisión \path{5b10da7} en 207~segundos. Se ejecutaron 1\,080 árboles simulados en 180 sesiones. La Tabla~\ref{tab:ejecucion} resume lo ocurrido durante la captura y la sincronización en cada condición.
+La ejecución simulada produjo la bitácora de cada árbol (\path{arboles.csv}) y el registro de indicadores (\path{resultados.json}), generados sobre la revisión \path{7459396} en 314~segundos. Se ejecutaron 1\,080 árboles simulados en 180 sesiones. La Tabla~\ref{tab:ejecucion} resume lo ocurrido durante la captura y la sincronización en cada condición.
 
 \begingroup
 \footnotesize
@@ -1174,11 +1174,11 @@ B (30 s) & 240 & 1\,703 & 240 & 0 & 5,7 & 0 & 339\\
 \addlinespace
 60 s & 120 & 1\,372 & 120 & 0 & 14,2 & 0 & 166\\
 \addlinespace
-90 s & 120 & 1\,706 & 120 & 120 & 119,7 & 119 & 3\\
+90 s & 120 & 1\,706 & 120 & 120 & 41,3 & 0 & 166\\
 \addlinespace
-120 s & 120 & 1\,796 & 118 & 119 & 120,0 & 119 & 3\\
+120 s & 120 & 1\,796 & 118 & 119 & 70,1 & 1 & 164\\
 \addlinespace
-180 s & 120 & 1\,796 & 51 & 53 & 120,0 & 119 & 3\\
+180 s & 120 & 1\,796 & 51 & 53 & 112,5 & 66 & 77\\
 \end{longtable}
 \endgroup
 
@@ -1271,7 +1271,7 @@ Duplicidad & 0\,\% & 0\,\% (0/240) & 0\,\% (0/240) & Cumple en A y B.\\
 
 Las dos condiciones obtienen valores idénticos y cumplen todas las metas, tanto en C3 como en C2. Cada árbol llegó al servidor una sola vez, con los 39 campos obligatorios y los 8 opcionales que se esperaban, sin contradicciones y con el último valor que escribió cada responsable, incluidas las correcciones. La coordenada almacenada coincide exactamente con la capturada por el líder.
 
-La Tabla~\ref{tab:sensibilidad} muestra el efecto de la duración del corte. Hasta 60~segundos los resultados no cambian. A partir de 90~segundos casi todos los árboles quedan como borrador en el teléfono del líder y no se envían al servidor.
+La Tabla~\ref{tab:sensibilidad} muestra el efecto de la duración del corte. Hasta 90~segundos los resultados no cambian. Con 120~segundos un árbol queda como borrador en el teléfono del líder, y con 180~segundos, 66 de 120; los borradores no se envían al servidor.
 
 \begingroup
 \small
@@ -1296,15 +1296,17 @@ B (30 s) & 240 & 0 & 100\,\% (9\,600/9\,600) & 100\,\% (9\,360/9\,360) & 100\,\%
 \addlinespace
 60 s & 120 & 0 & 100\,\% (4\,800/4\,800) & 100\,\% (4\,680/4\,680) & 100\,\% (120/120)\\
 \addlinespace
-90 s & 120 & 119 & 73,25\,\% (3\,516/4\,800) & 0,83\,\% (39/4\,680) & 0,83\,\% (1/120)\\
+90 s & 120 & 0 & 100\,\% (4\,800/4\,800) & 100\,\% (4\,680/4\,680) & 100\,\% (120/120)\\
 \addlinespace
-120 s & 120 & 119 & 73,00\,\% (3\,504/4\,800) & 0,83\,\% (39/4\,680) & 0,83\,\% (1/120)\\
+120 s & 120 & 1 & 99,98\,\% (4\,799/4\,800) & 99,17\,\% (4\,641/4\,680) & 99,17\,\% (119/120)\\
 \addlinespace
-180 s & 120 & 119 & 73,00\,\% (3\,504/4\,800) & 0,83\,\% (39/4\,680) & 0,83\,\% (1/120)\\
+180 s & 120 & 66 & 89,23\,\% (4\,283/4\,800) & 45,00\,\% (2\,106/4\,680) & 45,00\,\% (54/120)\\
 \end{longtable}
 \endgroup
 
-El umbral coincide con el tiempo de gracia de la sesión colaborativa (90~segundos). Superado ese tiempo, la aplicación cierra la sesión del colaborador y conserva su formulario, pero cuando el colaborador vuelve a unirse, el estado que envía el líder sobrescribe su sección y se pierde lo que escribió sin conexión. Este comportamiento se reprodujo de forma aislada con el script \path{scripts/evaluation/grace-rejoin-check.cjs}. Como faltan campos obligatorios, el líder agota la espera de 120~segundos y guarda el árbol como borrador: la base local conserva cerca del 73\,\% de los campos obligatorios y el servidor no recibe el registro. Aun así, no aparecen contradicciones ni duplicados, y el único árbol enviado en estos escenarios coincide con su copia local. Con cortes de 180~segundos, en la mayoría de los árboles el líder ya había guardado cuando volvió la red, por lo que la reconexión ocurrió en el árbol siguiente (Tabla~\ref{tab:ejecucion}).
+Estos valores corresponden a la versión corregida de la aplicación. En una primera ejecución, sobre la revisión \path{5b10da7}, los cortes de 90, 120 y 180~segundos dejaron 119 de cada 120 árboles como borrador, con cerca del 73\,\% de los campos obligatorios en la base local y una trazabilidad del 0,83\,\% (1/120). El umbral coincidía con el tiempo de gracia de la sesión colaborativa (90~segundos): al vencer, la aplicación cerraba la sesión del colaborador y borraba sus roles, y cuando este volvía a unirse, el estado que enviaba el líder sobrescribía su sección y se perdía lo que había escrito sin conexión. El script \path{scripts/evaluation/grace-rejoin-check.cjs} reprodujo el defecto de forma aislada.
+
+La revisión \path{7459396} trata la reunión con el mismo líder como una reconexión: el colaborador conserva y reenvía su sección, y el líder sigue aceptando solo los campos de su rol. La corrección incorpora una prueba automatizada con seis casos, y la evaluación se repitió con las mismas semillas. Con cortes de 90~segundos, todos los indicadores alcanzan el 100\,\%. Los borradores que quedan con 120 y 180~segundos se deben al procedimiento del líder y no a la pérdida de datos: el corte termina entre los 200 y los 300~segundos del árbol, y el líder guarda a más tardar 120~segundos después de que los demás terminaron. Con 180~segundos, el líder guardó 72 árboles por tiempo agotado, 66 de ellos como borrador, antes de que el colaborador volviera (Tabla~\ref{tab:ejecucion}). Aun así, no aparecen contradicciones ni duplicados, y todos los árboles enviados coinciden con su copia local.
 
 Por último, la ablación muestra el efecto de la clave de idempotencia. Con los mismos fallos del servidor, un servidor que ignora \path{clientRequestId} registra 267 árboles para los 240 enviados en cada condición principal: 27 copias excedentes (10,11\,\% de duplicidad). Además, en 26 árboles el registro local queda asociado a una copia distinta de la primera, y la trazabilidad baja al 89,17\,\% (214/240). Con la clave, la duplicidad es del 0\,\% y la trazabilidad del 100\,\%.
 
