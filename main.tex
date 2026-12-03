@@ -1,0 +1,449 @@
+\documentclass[12pt,a4paper]{report}
+\pdfminorversion=7
+
+% ------------------------------------------
+%   PAQUETES BÁSICOS
+% ------------------------------------------
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage{float}   % [H]: figura justo después del párrafo que la describe (Resultados)
+\usepackage{needspace}
+\usepackage{chngcntr}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top}
+\usepackage{xurl}
+\usepackage[hidelinks,unicode,hyperfootnotes=false]{hyperref}
+\usepackage{bookmark}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\newcommand{\fuenteresultado}[1]{\par\smallskip{\footnotesize Fuente: documento de arquitectura v2.0, p.\ #1.\par}}
+
+
+% --- Paquetes para tablas avanzadas ---
+\usepackage{array}
+\usepackage{ragged2e}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\singlespacing}
+\usepackage{xltabular}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{colortbl}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\definecolor{headergray}{HTML}{C0C7BE}
+
+% --- Geometría ---
+\usepackage{geometry}
+  \geometry{left=3cm, right=2.5cm, top=3cm, bottom=2.5cm}
+
+% --- Interlineado ---
+\usepackage{setspace}
+  \onehalfspacing
+
+% --- Formato de títulos con punto (4.1., 4.1.1., etc.) ---
+\usepackage{titlesec}
+  \titleformat{\chapter}[block]{\raggedright\bfseries\large}{\thechapter.}{1em}{}[\normalfont]
+  \titleformat{\section}[hang]{\bfseries\raggedright}{\thesection.}{1em}{}[\normalfont]
+  \titleformat{\subsection}[hang]{\bfseries\raggedright}{\thesubsection.}{1em}{}[\normalfont]
+  \titleformat{\subsubsection}[hang]{\bfseries\normalsize\raggedright}{\thesubsubsection.}{1em}{}[\normalfont]
+  \titleformat{\paragraph}[block]{\bfseries\itshape\normalsize}{}{0pt}{}[\normalfont]
+  \titlespacing*{\paragraph}{0pt}{2ex plus 1ex minus .2ex}{0.5ex plus .2ex}
+  % Espaciado de títulos: {sangría}{antes}{después}. Se reduce el espacio inferior.
+  \titlespacing*{\chapter}{0pt}{50pt}{18pt}
+  \titlespacing*{\section}{0pt}{3ex plus 1ex minus .2ex}{0.8ex plus .2ex}
+  \titlespacing*{\subsection}{0pt}{2.5ex plus 1ex minus .2ex}{0.6ex plus .2ex}
+  \titlespacing*{\subsubsection}{0pt}{2.5ex plus 1ex minus .2ex}{0.6ex plus .2ex}
+
+% --- Índices ---
+\usepackage{tocloft}
+  \setlength{\cftbeforechapskip}{6pt}
+  \renewcommand{\cftchapfont}{\bfseries}
+  \renewcommand{\cftsecfont}{}
+  \renewcommand{\cftsubsecfont}{}
+  % Títulos de los índices con el mismo formato que los capítulos (izquierda, negrita, \large)
+  \renewcommand{\cfttoctitlefont}{\raggedright\bfseries\large}
+  \renewcommand{\cftloftitlefont}{\raggedright\bfseries\large}
+  \renewcommand{\cftlottitlefont}{\raggedright\bfseries\large}
+  % Índice de Anexos: se llena solo con cada \anexoEnlace (ver secciones/14_anexos.tex)
+  \newlistof{anexo}{loanx}{Índice de Anexos}
+  \renewcommand{\cftloanxtitlefont}{\raggedright\bfseries\large}
+  \renewcommand{\cftanexopresnum}{Anexo~}
+  \renewcommand{\cftanexoaftersnum}{.}
+  \setlength{\cftanexonumwidth}{5em}
+  \setlength{\cftanexoindent}{0pt}
+  \setlength{\cftbeforeanexoskip}{6pt}
+
+% ------------------------------------------
+%   CITAS IEEE
+% ------------------------------------------
+\usepackage{cite}
+\bibliographystyle{IEEEtran}
+
+% ------------------------------------------
+%   FONDO DE PÁGINA
+% ------------------------------------------
+\usepackage{eso-pic}
+\newcommand\BackgroundPic{%
+  \put(0,0){%
+    \parbox[b][\paperheight]{\paperwidth}{%
+      \vfill
+      \centering
+      \includegraphics[width=\paperwidth,height=\paperheight]{images/institucional/fondo.png}%
+      \vfill
+}}}
+\AddToShipoutPictureBG*{\BackgroundPic}
+
+% ------------------------------------------
+%   METADATOS DEL DOCUMENTO
+% ------------------------------------------
+\newcommand{\TituloTrabajo}{Desarrollo de un prototipo móvil offline-first con sincronización P2P para la conservación forestal y servicios ecosistémicos urbanos en Ecuador}
+\newcommand{\TituloTrabajoEn}{Development of an offline-first mobile prototype with P2P synchronization for forest conservation and urban ecosystem services in Ecuador}
+\newcommand{\Autor}{Jaime David Mendoza Orosco}
+\newcommand{\Director}{Ing. Wilman Patricio Chamba Zaragocin}
+\newcommand{\Carrera}{Carrera de Computación}
+\newcommand{\TituloCarrera}{Ingeniero en Ciencias de la Computación}
+\newcommand{\Facultad}{Facultad de la Energía, las Industrias y los Recursos Naturales No Renovables}
+\newcommand{\Universidad}{Universidad Nacional de Loja}
+\newcommand{\Ciudad}{Loja, Ecuador}
+\newcommand{\Anio}{2026}
+
+% Auxiliares integrados; no se requieren archivos de configuración.
+% Ajuste de saltos de línea, sin modificar fuentes, márgenes ni interlineado.
+\setlength{\emergencystretch}{2em}
+
+\makeatletter
+% La plantilla ya introduce el encabezado de Bibliografía.
+% Se suprime únicamente el encabezado automático de report para evitar duplicarlo.
+\renewenvironment{thebibliography}[1]
+  {\list{\@biblabel{\@arabic\c@enumiv}}%
+       {\settowidth\labelwidth{\@biblabel{#1}}%
+        \leftmargin\labelwidth
+        \advance\leftmargin\labelsep
+        \@openbib@code
+        \usecounter{enumiv}%
+        \let\p@enumiv\@empty
+        \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+   \sloppy\clubpenalty4000\@clubpenalty\clubpenalty\widowpenalty4000%
+   \sfcode`\.\@m}
+  {\def\@noitemerr{\@latex@warning{Empty `thebibliography' environment}}%
+   \endlist}
+\makeatother
+
+\addto\captionsspanish{%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\listtablename}{Índice de Tablas}%
+}
+
+% -----------------------------------------
+% CONFIGURACIÓN PARA LISTADOS DE CÓDIGO
+% -----------------------------------------
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{upquote}   % comillas rectas ' y ` en el código
+
+% --------------------------------------------------
+% Diagramas (TikZ) y pseudoalgoritmos numerados
+% --------------------------------------------------
+
+\usepackage{tikz}
+\usetikzlibrary{babel,arrows.meta,positioning,fit,calc,backgrounds,shapes.geometric}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\floatname{algorithm}{Algoritmo}
+\renewcommand{\listalgorithmname}{Índice de algoritmos}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Salida:}}
+\algrenewcommand\algorithmicif{\textbf{si}}
+\algrenewcommand\algorithmicthen{\textbf{entonces}}
+\algrenewcommand\algorithmicelse{\textbf{si no}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicforall{\textbf{para cada}}
+\algrenewcommand\algorithmicdo{\textbf{hacer}}
+\algrenewcommand\algorithmicwhile{\textbf{mientras}}
+\algrenewcommand\algorithmicend{\textbf{fin}}
+\algrenewcommand\algorithmicreturn{\textbf{devolver}}
+\algrenewcommand\algorithmicprocedure{\textbf{procedimiento}}
+\algrenewcommand\algorithmicfunction{\textbf{función}}
+\algrenewcommand\algorithmiccomment[1]{\hfill\(\triangleright\) #1}
+
+% --------------------------------------------------
+% Anexos por enlace (instrucciones en anexos/README.md)
+% --------------------------------------------------
+% \anexoEnlace{clave}{Título}{enlace}{texto del enlace}
+%   - Asigna la letra (A, B, C...), lo agrega al Índice de Anexos y al índice
+%     general, y escribe el título con el hipervínculo entre paréntesis.
+% \refanexo{clave} escribe "Anexo A" con enlace; la letra se ajusta sola.
+\renewcommand{\theanexo}{\Alph{anexo}}
+\definecolor{enlaceanexo}{RGB}{0,72,140}
+\newcommand{\anexoEnlace}[4]{%
+  \par\needspace{3\baselineskip}\vspace{0.9em}%
+  \refstepcounter{anexo}\label{anexo:#1}%
+  \addcontentsline{toc}{section}{Anexo~\theanexo. #2}%
+  \addcontentsline{loanx}{anexo}{\protect\numberline{\theanexo}#2}%
+  \noindent\hangindent=5.2em\hangafter=1
+  \makebox[5.2em][l]{\textsc{Anexo~\MakeLowercase{\theanexo}}}#2\par
+  \noindent\hspace*{5.2em}(\href{#3}{\textcolor{enlaceanexo}{#4}}).\par
+}
+\newcommand{\refanexo}[1]{\hyperref[anexo:#1]{Anexo~\ref*{anexo:#1}}}
+
+% --------------------------------------------------
+% Definición de columna L para tablas
+% --------------------------------------------------
+
+\makeatletter
+\@ifundefined{NC@find@L}{%
+  \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}%
+}{}%
+\makeatother
+
+% --------------------------------------------------
+% Lenguaje TypeScript
+% --------------------------------------------------
+
+\lstdefinelanguage{TypeScript}{
+  % Palabras reservadas
+  morekeywords=[1]{
+    abstract,as,async,await,break,case,catch,class,const,continue,
+    declare,default,delete,do,else,enum,export,extends,finally,for,
+    function,if,implements,import,in,instanceof,interface,
+    keyof,let,namespace,new,of,private,protected,public,readonly,
+    return,satisfies,static,super,switch,this,throw,try,type,
+    typeof,var,while,yield
+  },
+  % Tipos y objetos globales
+  morekeywords=[2]{
+    any,boolean,never,number,string,unknown,void,
+    Array,Date,Error,JSON,Map,Math,Number,Object,Partial,Promise,
+    Record,Set
+  },
+  % Literales
+  morekeywords=[3]{true,false,null,undefined},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`
+}
+
+% --------------------------------------------------
+% Estilo visual de los listados
+% --------------------------------------------------
+% Paleta sobria, legible también en impresión en escala de grises.
+\definecolor{codeBg}{HTML}{F6F8FA}
+\definecolor{codeRule}{HTML}{C9D1D9}
+\definecolor{codeAccent}{HTML}{2E6B3F}
+\definecolor{codeKeyword}{HTML}{0033B3}
+\definecolor{codeType}{HTML}{7A3E9D}
+\definecolor{codeLiteral}{HTML}{0B6E99}
+\definecolor{codeString}{HTML}{067D17}
+\definecolor{codeComment}{HTML}{6A737D}
+\definecolor{codeNumber}{HTML}{8C959F}
+
+\lstdefinestyle{arbolecCode}{
+  language=TypeScript,
+  % Tipografía: Inconsolata solo en los listados
+  basicstyle=\fontfamily{zi4}\fontsize{8.2}{10.2}\selectfont\color{black!90},
+  keywordstyle=[1]\color{codeKeyword}\bfseries,
+  keywordstyle=[2]\color{codeType},
+  keywordstyle=[3]\color{codeLiteral}\bfseries,
+  commentstyle=\color{codeComment},
+  stringstyle=\color{codeString},
+  % Numeración de líneas dentro del recuadro
+  numbers=left,
+  numberstyle=\fontfamily{zi4}\fontsize{6.5}{10.2}\selectfont\color{codeNumber},
+  numbersep=9pt,
+  stepnumber=1,
+  firstnumber=1,
+  % Recuadro con fondo y barra lateral
+  backgroundcolor=\color{codeBg},
+  frame=leftline,
+  framerule=2.5pt,
+  rulecolor=\color{codeAccent},
+  framesep=0pt,
+  xleftmargin=2.6em,
+  framexleftmargin=2.3em,
+  framextopmargin=3pt,
+  framexbottommargin=3pt,
+  aboveskip=10pt,
+  belowskip=6pt,
+  % Distribución del texto
+  breaklines=true,
+  breakatwhitespace=true,
+  postbreak=\mbox{\textcolor{codeComment}{$\hookrightarrow$}\space},
+  keepspaces=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  tabsize=2,
+  upquote=true,
+  captionpos=b,
+  abovecaptionskip=6pt,
+  literate=
+    {á}{{\'a}}1
+    {é}{{\'e}}1
+    {í}{{\'i}}1
+    {ó}{{\'o}}1
+    {ú}{{\'u}}1
+    {Á}{{\'A}}1
+    {É}{{\'E}}1
+    {Í}{{\'I}}1
+    {Ó}{{\'O}}1
+    {Ú}{{\'U}}1
+    {ñ}{{\~n}}1
+    {Ñ}{{\~N}}1
+    {ü}{{\"u}}1
+    {Ü}{{\"U}}1
+    {…}{{...}}1
+    {*}{{\char42}}1
+    {—}{{---}}1
+    {→}{{$\rightarrow$}}1
+}
+
+% Pie de los listados con el mismo formato que figuras y tablas
+\captionsetup[lstlisting]{font=small,labelfont=bf,labelsep=colon}
+
+% --------------------------------------------------
+% Nombre de los listados en español
+% --------------------------------------------------
+
+\renewcommand{\lstlistingname}{Listado}
+
+
+\begin{document}
+\pagenumbering{roman}
+
+% ------------------------------------------
+%   PORTADA
+% ------------------------------------------
+\input{secciones/01_titulo}
+\setcounter{page}{2}
+
+% ------------------------------------------
+%   CERTIFICACIÓN
+% ------------------------------------------
+% Espacio reservado; no constituye certificado emitido ni firmado.
+\chapter*{Certificación}
+\addcontentsline{toc}{chapter}{Certificación}
+\noindent\textbf{Documento pendiente de emisión.}
+
+Esta página se reserva para la certificación que corresponda al Trabajo de Integración Curricular de \Autor, titulado ``\TituloTrabajo''. La fecha, el texto institucional y la firma deberán incorporarse a partir del documento auténtico emitido por el director. Esta versión de trabajo no certifica la culminación ni la aprobación de la tesis.
+
+\vspace{1cm}
+\noindent Director: \Director.
+
+% ------------------------------------------
+%   AUTORÍA (secciones/auditoria.tex)
+% ------------------------------------------
+\input{secciones/02_auditoria}
+
+% ------------------------------------------
+%   CARTA DE AUTORIZACIÓN
+% ------------------------------------------
+\chapter*{Carta de autorización}
+\addcontentsline{toc}{chapter}{Carta de autorización}
+\noindent Yo, \Autor, autorizo a la \Universidad\ la publicación de mi Trabajo de Integración Curricular en el Repositorio Digital Institucional -- Biblioteca Virtual.
+
+% ------------------------------------------
+%   DEDICATORIA Y AGRADECIMIENTOS
+% ------------------------------------------
+\input{secciones/03_dedicatoria}
+\input{secciones/04_agradecimientos}
+
+% ------------------------------------------
+%   ÍNDICES
+% ------------------------------------------
+\newpage
+\tableofcontents
+\clearpage
+\listoftables
+\clearpage
+\listoffigures
+\clearpage
+\listofalgorithms
+\addcontentsline{toc}{chapter}{\listalgorithmname}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Índice de Anexos}
+\listofanexo
+
+% ------------------------------------------
+%   CUERPO DEL TRABAJO
+% ------------------------------------------
+\clearpage
+\pagenumbering{arabic}
+% Cuerpo continuo: los capítulos no empiezan en página nueva, sino a continuación
+% del capítulo anterior (Bibliografía y Anexos sí empiezan en página nueva).
+\titleclass{\chapter}{straight}
+\titleformat{\chapter}[block]{\raggedright\bfseries\large}{\thechapter.}{1em}{}[\normalfont]
+\titlespacing*{\chapter}{0pt}{24pt plus 4pt minus 2pt}{18pt}
+\chapter{Título}
+\label{ch:titulo}
+% Títulos en español e inglés, centrados vertical y horizontalmente en la página.
+\vspace*{\fill}
+\begin{center}
+  \begin{minipage}{0.86\textwidth}
+    \centering\large\bfseries\setstretch{1.25}%
+    \TituloTrabajo
+  \end{minipage}
+
+  \vspace{1.3cm}
+  \rule{0.18\textwidth}{0.6pt}
+  \vspace{1.3cm}
+
+  \begin{minipage}{0.86\textwidth}
+    \centering\large\bfseries\itshape\setstretch{1.25}%
+    \TituloTrabajoEn
+  \end{minipage}
+\end{center}
+\vspace*{\fill}
+
+\input{secciones/05_resumen}
+\input{secciones/06_abstract}
+\input{secciones/07_introduccion}
+
+\clearpage
+\chapter{Marco teórico}
+\label{ch:marcoteorico}
+
+El presente capítulo establece las bases conceptuales, metodológicas y empíricas del TIC y se organiza en cuatro secciones. En la Sección~\ref{sec:mt_antecedentes} se describen la evolución de la captura de datos del inventario forestal y urbano, el inventario colaborativo y los antecedentes de ArbolEC, que explican el origen del TIC. En la Sección~\ref{sec:mt_conceptual} se fundamentan los conceptos técnicos que emplea la solución del OE1: el enfoque offline-first, la topología estrella, la comunicación TCP/IP, la persistencia local, la prevención de conflictos y la información geográfica, junto con los algoritmos de sincronización adoptados. En la Sección~\ref{sec:mt_metodologica} se justifica el enfoque híbrido Espiral--Scrum que organiza las actividades de ambos objetivos y se definen matemáticamente los cinco indicadores de calidad de datos con los que se evalúa el OE2. Finalmente, en la Sección~\ref{sec:mt_trabajos} se analizan de forma crítica los trabajos recientes relacionados y se contrastan con la propuesta del TIC.
+
+\input{secciones/08_marcoTeorico}
+
+% ---- RESTO DEL CUERPO ----
+\input{secciones/09_metodologia}
+\input{secciones/10_resultados}
+\input{secciones/11_discusion}
+\input{secciones/12_conclusion}
+\input{secciones/13_recomendaciones}
+
+% ------------------------------------------
+%   BIBLIOGRAFÍA
+% ------------------------------------------
+\clearpage
+\chapter{Bibliografía}
+\begingroup\small\singlespacing
+\bibliography{referencias}
+\endgroup
+
+% ------------------------------------------
+%   ANEXOS
+% ------------------------------------------
+\input{secciones/14_anexos}
+
+\end{document}

@@ -1,0 +1,12 @@
+\clearpage
+\chapter{Abstract}
+\label{ch:abstract}
+
+Urban tree inventories require geographic, dendrometric, and phytosanitary information. In Loja, dependence on connected applications and paper-based recording hinders brigade fieldwork and may affect data quality. This study evaluates the influence of a distributed offline-first architecture, based on a star topology, on the quality and integrity of the information produced in collaborative inventories under limited connectivity.
+
+A mobile prototype for the ArbolEC system was developed with React Native and Expo, local persistence in SQLite, TCP/IP communication between a leader phone and its collaborators, role-based editing, and idempotent deferred synchronization. The methodology combined the Spiral model with Scrum. The evaluation ran the application's actual code in a simulated environment, on 480 trees in a paired design, and compared a condition without interruptions (A) with one in which a collaborator lost the network for 30 seconds (B), with server faults injected, and is complemented by a test with real devices on campus.
+% PENDING: add the results of the real-device test and check the 250-word limit.
+
+Both conditions reached 100\,\% completeness, local--server agreement, and traceability, and 0\,\% contradictions and duplicates. With interruptions of 90 seconds or longer, session resumption lost the data entered offline and almost all trees remained as drafts. The architecture preserves data integrity during short disconnections, and its limit lies in resuming long sessions.
+
+\noindent\textbf{Keywords:} mobile applications, distributed systems, peer-to-peer computing, data quality, geographic information systems.

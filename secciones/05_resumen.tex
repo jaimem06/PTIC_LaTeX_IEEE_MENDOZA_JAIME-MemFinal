@@ -1,0 +1,12 @@
+\clearpage
+\chapter{Resumen}
+\label{ch:resumen}
+
+El inventario del arbolado urbano requiere información geográfica, dasométrica y fitosanitaria. En Loja, la dependencia de aplicaciones conectadas y del registro en papel dificulta el trabajo de las brigadas y puede afectar la calidad de los datos. Este Trabajo de Integración Curricular evalúa la influencia de una arquitectura distribuida offline-first, basada en topología estrella, sobre la calidad e integridad de la información del inventario colaborativo con conectividad limitada.
+
+Se desarrolló un prototipo móvil para el sistema ArbolEC con React Native y Expo, persistencia local en SQLite, comunicación TCP/IP entre un teléfono líder y sus colaboradores, edición por roles y sincronización diferida idempotente. La metodología combinó el modelo Espiral con Scrum. La evaluación ejecutó el código real de la aplicación en un entorno simulado, sobre 480 árboles en un diseño pareado, y comparó una condición sin cortes (A) con otra en la que un colaborador perdía la red durante 30 segundos (B), con fallos inyectados en el servidor, y se complementa con una prueba con dispositivos reales en el campus.
+% PENDIENTE: incorporar los resultados de la prueba con dispositivos reales y revisar el límite de 250 palabras.
+
+Ambas condiciones alcanzaron 100\,\% de completitud, coincidencia local--servidor y trazabilidad, y 0\,\% de contradicciones y duplicados. Con cortes de 90 segundos o más, la reanudación de la sesión perdió lo escrito sin conexión y casi todos los árboles quedaron como borrador. La arquitectura conserva la integridad de los datos ante desconexiones breves, y su límite está en la reanudación de sesiones largas.
+
+\noindent\textbf{Palabras clave:} aplicaciones móviles, sistemas distribuidos, computación entre pares, calidad de datos, sistemas de información geográfica.

@@ -1,0 +1,317 @@
+\chapter{Metodología}
+\label{ch:metodologia}
+
+Este capítulo describe el área de estudio, el procedimiento seguido para desarrollar y evaluar el prototipo móvil ArbolEC, organizado según los dos objetivos específicos, y el entorno tecnológico, los instrumentos, los mecanismos de reproducibilidad, las consideraciones éticas y las limitaciones del estudio.
+
+\section{Área de estudio}
+
+La investigación forma parte de la investigación formativa de grado de la Carrera de Computación de la Universidad Nacional de Loja. Es una investigación aplicada, porque desarrolla una solución informática para la captura de información del arbolado urbano, con enfoque cuantitativo, porque la evaluación se basa en recuentos, proporciones, distancias y registros de operaciones. Su alcance es descriptivo-evaluativo: caracteriza el funcionamiento del prototipo y examina indicadores de calidad de los datos, sin generalizar los resultados a todo el arbolado de Loja.
+
+\subsection{Entornos de evaluación}
+
+El OE2 se evalúa en dos entornos complementarios:
+\begin{itemize}
+    \item \textbf{Entorno simulado de laboratorio:} ejecuta el código real de la aplicación con la red local, el reloj y el servidor reemplazados por equivalentes controlados. La sesión colaborativa, la persistencia en SQLite y la sincronización son los mismos módulos que se compilan en la APK. Permite repetir cada condición muchas veces y comparar las condiciones sobre los mismos árboles, pero no reproduce el posicionamiento GNSS ni el comportamiento de personas reales.
+    \item \textbf{Prueba con dispositivos reales:} se realiza con teléfonos Android conectados al hotspot del líder, en las áreas verdes del campus de la Universidad Nacional de Loja, con autorización institucional para el acceso. Aporta el comportamiento de la red y de los participantes reales, y la exactitud geográfica frente a una referencia de campo.
+\end{itemize}
+
+\subsection{Configuraciones y muestra}
+
+En ambos entornos se usan dos configuraciones de brigada: C3, con el teléfono del líder (rol georreferencial) y dos colaboradores (roles dasométrico y fitosanitario), y C2, con el líder y un colaborador que asume ambos roles.
+
+En el entorno simulado, cada sesión registra seis árboles de forma consecutiva. Para cada configuración y condición principal se ejecutaron 20 sesiones identificadas por una semilla aleatoria, lo que suma 240 árboles por condición, y para el análisis de sensibilidad, 10 sesiones por configuración, con 120 árboles por duración de corte. Los valores de cada árbol se generan de forma sintética dentro de rangos plausibles y cumplen las reglas de consistencia del diccionario de datos. El diseño es pareado: con una misma semilla, los árboles, los valores y el orden de edición son idénticos en todas las condiciones, de modo que las diferencias entre ellas solo pueden deberse a la interrupción de la red.
+
+En la prueba con dispositivos reales participan siete personas seleccionadas por conveniencia: cuatro estudiantes con formación en el ámbito forestal y tres expertos. Dos expertos integran las brigadas, de tres integrantes cada una, y el tercero toma las mediciones de referencia sin intervenir en la captura. La muestra es de 12 árboles (T01 a T12): cada brigada registra seis, tres con cada configuración, y el orden de las condiciones se alterna entre brigadas, de modo que cada condición reúne seis registros (tres por configuración) sobre árboles distintos. Esta muestra no es representativa del arbolado urbano de Loja.
+% PENDIENTE: ajustar participantes, árboles y fechas si la prueba real difiere de lo previsto.
+
+\subsection{Unidades de análisis}
+
+Las unidades de análisis son los campos de cada registro de árbol, sus representaciones en la base local del líder y en el servidor, y las operaciones de captura, colaboración y sincronización. Los resultados se agrupan por entorno, condición y configuración.
+
+\section{Procedimientos}
+\label{sec:met_procedimientos}
+
+El desarrollo del TIC sigue el enfoque híbrido Espiral--Scrum descrito en la Sección~\ref{sec:mt_metodologica}: Espiral orienta la planificación, el análisis de riesgos, el prototipado y la evaluación, y Scrum organiza la construcción incremental en Sprints \cite{SpiralModel,TheScrumGuide2020}. El objetivo general es evaluar la influencia de una arquitectura distribuida offline-first basada en topología estrella sobre la calidad e integridad de los datos generados durante el inventario colaborativo del arbolado urbano en condiciones de conectividad limitada. Para alcanzarlo, el primer objetivo específico (OE1) produce el prototipo que genera los datos y el segundo (OE2) analiza su calidad. Cada objetivo comprende tres actividades del proyecto aprobado, con su entregable, sus métodos y sus herramientas.
+
+\subsection{Procedimiento para el Objetivo Específico 1}
+\label{sec:met_oe1}
+
+Para cumplir el OE1 (desarrollar una aplicación móvil offline-first que permita la captura y sincronización colaborativa de información del arbolado urbano mediante una arquitectura distribuida en topología estrella) se ejecutaron las actividades de la Tabla~\ref{tab:actividades_oe1}.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{2.9cm}L{3.1cm}L{4.9cm}L{3.6cm}@{}}
+\caption{Actividades, entregables, métodos y herramientas del OE1}
+\label{tab:actividades_oe1}\\
+\toprule
+Actividad & Entregable & Métodos y técnicas & Herramientas\\
+\midrule
+\endfirsthead
+\toprule
+Actividad & Entregable & Métodos y técnicas & Herramientas\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1. Diseño arquitectónico y especificación de requisitos & Documento formal de diseño arquitectónico y diagramas UML. & Modelo Espiral (planificación y análisis de riesgo): ingeniería de requisitos mediante elicitación y especificación estructurada; análisis orientado a objetos para el modelado conceptual y el diseño de la arquitectura offline-first. & Herramientas CASE (draw.io), software de modelado relacional.\\
+\addlinespace
+2. Desarrollo del núcleo móvil y capa transaccional local & Código fuente del núcleo móvil con persistencia relacional embebida. & Scrum (Sprint y ejecución): desarrollo guiado por características (FDD); patrones de interfaz y lógica transaccional ACID local mediante mapeo objeto-relacional (ORM). & Visual Studio Code, React Native, Expo SDK, TypeScript, SQLite, Drizzle ORM, Expo-Crypto.\\
+\addlinespace
+3. Implementación de red colaborativa y generación del prototipo & Prototipo móvil ejecutable (APK) habilitado para la interconexión P2P. & Scrum y Espiral (Sprint Review y prototipado): programación concurrente; topología estrella maestro--esclavo con sockets TCP/IP para la sincronización colaborativa y el tratamiento de conflictos. & Visual Studio Code, Android Studio (emuladores), Mapbox SDK, \path{react-native-tcp-socket}, Expo Application Services (EAS).\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Actividad 1: Diseño arquitectónico y especificación de requisitos}
+\label{sec:met_oe1_a1}
+
+Siguiendo la planificación y el análisis de riesgos del modelo Espiral, se especificaron los requisitos funcionales y no funcionales de la captura geográfica, dasométrica y fitosanitaria, de la colaboración en brigada y del reporte ciudadano, considerando la conectividad del trabajo de campo y la integración con los servicios de ArbolEC. El análisis de riesgos contempló las interrupciones de conexión, los mensajes repetidos, las modificaciones concurrentes y la recuperación de la información.
+
+Con análisis orientado a objetos se modelaron el dominio y una arquitectura que separa la persistencia local, la comunicación en topología estrella y la sincronización diferida con la plataforma. Los diagramas UML de casos de uso, dominio, paquetes, despliegue y secuencia se elaboraron con draw.io. La especificación de requisitos se redactó con el formato IEEE 830 (\refanexo{requisitos}). El entregable es el documento de arquitectura, que actualiza esos requisitos y reúne los modelos UML (\refanexo{arquitectura}); sus resultados se presentan en la Sección~\ref{sec:res_diseno}.
+
+\subsubsection{Actividad 2: Desarrollo del núcleo móvil y capa transaccional local}
+\label{sec:met_oe1_a2}
+
+La actividad se desarrolló en Sprints con desarrollo guiado por características, de modo que cada Sprint incorporó funcionalidades completas del inventario. El prototipo se construyó con React Native, Expo SDK y TypeScript, organizado en capas de presentación, dominio y servicios, e infraestructura. La persistencia local usa SQLite y Drizzle ORM: cada registro se guarda mediante una transacción ACID en el dispositivo, y Expo-Crypto genera los identificadores únicos. Se construyeron cuatro componentes: persistencia local, sincronización diferida con la plataforma, formulario guiado del inventario y reporte ciudadano.
+
+La verificación comprende el guardado, la consulta y la edición de registros, su recuperación después de reiniciar la aplicación y el envío de los pendientes, comparando la información local con la recibida por la plataforma. El reporte ciudadano se verifica con casos específicos y, como requiere conexión, no se le atribuye persistencia offline. El entregable es el código fuente del núcleo móvil (Sección~\ref{sec:res_nucleo}).
+
+\subsubsection{Actividad 3: Implementación de red colaborativa y generación del prototipo}
+\label{sec:met_oe1_a3}
+
+Esta actividad combinó la revisión de cada Sprint con el prototipado del modelo Espiral. Mediante programación concurrente se implementó la topología estrella sobre sockets TCP/IP con \path{react-native-tcp-socket}: el teléfono del líder actúa como coordinador, crea la sesión, incorpora a los colaboradores, asigna los roles y consolida el registro de cada árbol. Los conflictos se evitan con la edición por secciones según el rol, de modo que dos teléfonos no modifican el mismo campo. La verificación comprende la creación de sesiones, la incorporación de colaboradores, el intercambio de información, la recuperación tras una interrupción y el guardado por el coordinador.
+
+El prototipo se compila como APK mediante Expo Application Services (EAS) desde la rama \path{epic/app-migration} del repositorio de la aplicación\footnote{Repositorio del código fuente: \url{https://github.com/Computacion-UNL/ArbolEc-Movil}.}; la evaluación del OE2 se realizó sobre la revisión \path{5b10da7} de esa rama. Para su uso se elaboró una guía con los recorridos de especialistas y ciudadanos (\refanexo{guia}). El entregable es el prototipo ejecutable (Sección~\ref{sec:res_colab}).
+
+La usabilidad del prototipo se validó según un plan aprobado (\refanexo{plan-usabilidad}) que toma la definición de usabilidad de ISO 9241-11 \cite{ISO9241_11_2018} y se organiza en dos fases. En la primera, el desarrollador supervisó tres ciclos de pruebas de campo con el registro individual, la navegación en el mapa, la consulta mediante código QR y la operación sin conexión, y corrigió los fallos observados; los tiempos, la completitud de las tareas y los errores se registraron de forma cualitativa. En la segunda, 12 técnicos y especialistas en arbolado urbano, seleccionados por conveniencia, respondieron una encuesta digital (\refanexo{encuesta-usabilidad}) de cuatro partes: la escala SUS de diez ítems \cite{Brooke_SUS_1996}, la valoración Likert de los módulos de registro, edición y consulta mediante código QR, la satisfacción general y la recomendación, y comentarios abiertos. El plan acredita la usabilidad solo si se cumplen cuatro criterios: un puntaje SUS medio de al menos 68, un promedio de al menos 3,5 sobre 5 en cada módulo y en la satisfacción general, y al menos un 70\,\% de participantes que recomendarían la aplicación.
+
+\subsection{Procedimiento para el Objetivo Específico 2}
+\label{sec:met_oe2}
+
+Para cumplir el OE2 (analizar el impacto de la arquitectura propuesta sobre la calidad de los datos mediante indicadores de completitud, consistencia, exactitud, trazabilidad y duplicidad) se ejecutaron las actividades de la Tabla~\ref{tab:actividades_oe2}.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{2.9cm}L{3.1cm}L{4.9cm}L{3.6cm}@{}}
+\caption{Actividades, entregables, métodos y herramientas del OE2}
+\label{tab:actividades_oe2}\\
+\toprule
+Actividad & Entregable & Métodos y técnicas & Herramientas\\
+\midrule
+\endfirsthead
+\toprule
+Actividad & Entregable & Métodos y técnicas & Herramientas\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1. Definición de métricas y plan de evaluación de calidad & Plan de pruebas de integración y matriz de indicadores de calidad de datos. & Modelo Espiral (planificación de la evaluación): aseguramiento de la calidad del software (SQA); definición de métricas de calidad de datos y diseño de escenarios y casos de prueba. & Herramientas de gestión de pruebas ágiles (Jira/Trello), hojas de cálculo para las matrices de validación.\\
+\addlinespace
+2. Ejecución de pruebas de campo y recolección de muestras & Conjunto de datos de transacciones de prueba y bitácora técnica in situ. & Scrum (iteraciones de validación): pruebas de sistema e integración de caja negra; pruebas de red con intermitencia en la topología estrella durante transmisiones concurrentes. & Teléfonos físicos, red de área local, prototipo móvil (APK); código de la aplicación sobre Node.js con red y servidor simulados.\\
+\addlinespace
+3. Análisis de impacto y elaboración del informe & Reporte técnico final de evaluación de la arquitectura y de la integridad de los datos. & Modelo Espiral (evaluación final): análisis computacional y de los registros de operaciones; divergencia entre el estado local del nodo coordinador y la consolidación en la plataforma tras la sincronización diferida. & Visual Studio Code, API de la plataforma ArbolEC (Node.js), gestores de bases de datos (Drizzle Studio/DataGrip).\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Actividad 1: Definición de métricas y plan de evaluación de calidad}
+\label{sec:indicadores}
+
+Esta actividad aplica técnicas de aseguramiento de la calidad del software para definir las métricas y los escenarios de prueba. Un diccionario de datos clasifica los 48 campos evaluados del formulario por rol responsable y obligatoriedad, según \path{requiredFields.ts}: 40 obligatorios y 8 opcionales (altitud, enfermedades y su ubicación, plagas y su ubicación, problemas físicos, acciones recomendadas y otros riesgos). El nombre común viaja al servidor como referencia de catálogo y no como texto, por lo que en el servidor se evalúan 39 campos obligatorios. También fija las reglas de validación de cada campo. En ambos entornos, la evaluación compara dos condiciones de colaboración:
+
+\begin{itemize}
+    \item \textbf{Condición A:} colaboración sin interrupciones.
+    \item \textbf{Condición B:} un colaborador pierde la red local durante 30 segundos mientras captura y sigue editando sin conexión; la aplicación se reconecta sola al volver la red. En la simulación, el colaborador (al azar en C3) y el instante del corte (entre los 20 y los 120 segundos) se eligen aleatoriamente.
+\end{itemize}
+
+En el entorno simulado, el procedimiento del líder es el mismo en todas las condiciones. Guarda el árbol cuando los colaboradores avisaron que terminaron, su formulario no tiene obligatorios vacíos y todos figuran conectados, después de una revisión de 5 segundos. Si eso no ocurre en 120 segundos, guarda como borrador cuando faltan obligatorios y como registro completo en caso contrario. Si la aplicación cerró la sesión de un colaborador (más de 90 segundos sin el líder), este vuelve a unirse escaneando el QR 15 segundos después de recuperar la red, conservando su formulario.
+
+La sincronización diferida se ejecuta con fallos del servidor en todas las condiciones: el 20\,\% de los envíos recibe un error 503 antes de procesarse y el 10\,\% se procesa pero pierde la respuesta, lo que obliga a reintentar. La Tabla~\ref{tab:escenarios} resume los escenarios de evaluación.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{1.4cm}L{4.9cm}L{8.4cm}@{}}
+\caption{Escenarios de evaluación}
+\label{tab:escenarios}\\
+\toprule
+\textbf{Código} & \textbf{Escenario} & \textbf{Aplicación}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Código} & \textbf{Escenario} & \textbf{Aplicación}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+A & Colaboración sin cortes. & 20 sesiones por configuración (C3 y C2), seis árboles por sesión: 240 árboles.\\
+\addlinespace
+B & Corte de 30 s de un colaborador. & Mismas sesiones y árboles que A: 240 árboles.\\
+\addlinespace
+S10--S180 & Sensibilidad a la duración del corte. & Cortes de 10, 60, 90, 120 y 180 s; 10 sesiones por configuración: 120 árboles por duración.\\
+\addlinespace
+F & Fallos del servidor durante la sincronización. & 20\,\% de errores 503 y 10\,\% de respuestas perdidas, en todas las condiciones; hasta cinco intentos por registro.\\
+\addlinespace
+X & Ablación de la idempotencia. & Repetición de la sincronización de A y B con un servidor que ignora la clave \path{clientRequestId}.\\
+\addlinespace
+R & Prueba con dispositivos reales. & Condiciones A y B con teléfonos reales en el campus: 12 árboles, seis por condición.\\
+\end{longtable}
+\endgroup
+
+Los indicadores se calculan con las Ecuaciones~\eqref{eq:completitud_consistencia} a~\eqref{eq:trazabilidad_duplicidad} del marco teórico, comparando cada registro con el último valor que escribió su responsable. La Tabla~\ref{tab:metas} resume las reglas de aplicación y las metas. Las metas de completitud, consistencia, trazabilidad y duplicidad se conservan del plan original. La exactitud se mide de dos formas. En la prueba con dispositivos reales se compara la coordenada capturada con una referencia independiente, con la meta del plan original. Como la simulación no dispone de esa referencia, en ella se mide si la arquitectura altera la coordenada capturada y los atributos, con la meta de que no los altere.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{2.6cm}L{8.6cm}L{3.5cm}@{}}
+\caption{Reglas de aplicación y metas de los indicadores de calidad de datos}
+\label{tab:metas}\\
+\toprule
+\textbf{Indicador} & \textbf{Regla de aplicación} & \textbf{Meta}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Indicador} & \textbf{Regla de aplicación} & \textbf{Meta}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Completitud & Campos presentes y válidos en el servidor (destino final) sobre los esperados, por obligatoriedad. Los campos de los árboles que no llegan al servidor permanecen en el denominador. & Obligatorios: 100\,\%; opcionales: $\geq 95$\,\%.\\
+\addlinespace
+Consistencia & Registros del servidor que incumplen alguna regla: latitud entre $-90$ y $90$, longitud entre $-180$ y $180$, dimensiones positivas, altura comercial no mayor que la total, circunferencia igual a $\pi$ por el diámetro ($\pm 1$~cm) y opciones válidas de catálogo. Por separado, coincidencia campo a campo entre el registro local y el del servidor. & 0\,\% de contradicciones; 100\,\% de coincidencia local--servidor.\\
+\addlinespace
+Exactitud geográfica & Prueba con dispositivos reales: distancia geodésica sobre WGS84 entre la coordenada capturada y la referencia GNSS con corrección RTK de cada árbol. & RMSE $\leq 10$~m.\\
+\addlinespace
+Exactitud de la transmisión & Entorno simulado: distancia entre la coordenada que capturó el líder y la almacenada en el servidor, y campos del servidor iguales al último valor escrito por su responsable (fidelidad). & Error: 0~m; fidelidad: 100\,\%.\\
+\addlinespace
+Trazabilidad técnica & Un árbol es trazable si tiene identificador UUID local, tenant, estado sincronizado con fecha e identificador remoto, y si el registro del servidor tiene ese identificador y la clave \path{clientRequestId} igual al UUID local. & 100\,\%.\\
+\addlinespace
+Duplicidad & Registros excedentes del mismo árbol en el servidor sobre el total de registros del servidor. & 0\,\%.\\
+\end{longtable}
+\endgroup
+
+El entregable es el plan de pruebas con la matriz de indicadores (Sección~\ref{sec:res_metricas}).
+
+\subsubsection{Actividad 2: Ejecución de pruebas de campo y recolección de muestras}
+\label{sec:met_oe2_a2}
+
+Esta actividad aplica pruebas de sistema e integración de caja negra en los dos entornos.
+
+\paragraph{Entorno simulado} Cada sesión tiene tres fases:
+\begin{enumerate}
+    \item \textbf{Captura colaborativa:} \path{CollabManager} y \path{collabSession} se ejecutan en un teléfono simulado por integrante, unidos por una red TCP en memoria que puede cortarse por teléfono, con un reloj simulado. Cada campo se escribe en un instante aleatorio del intervalo de captura (el líder entre 0 y 40 segundos y los colaboradores entre 8 y 140 segundos), y el 15\,\% de los campos se corrige una vez.
+    \item \textbf{Persistencia local:} los guardados del líder se ejecutan, en el mismo orden, con \path{saveLocalTree} sobre una base SQLite creada con la migración real de la aplicación.
+    \item \textbf{Sincronización diferida:} \path{syncLocalTree} envía cada registro pendiente a un servidor de ensayo con el contrato de \path{register-complete} de ArbolEC-api, incluida la idempotencia por \path{clientRequestId}. Los errores se clasifican con \path{classifySyncError} y cada registro tiene hasta cinco intentos.
+\end{enumerate}
+
+Por cada árbol se registran la decisión del líder, los tiempos de espera, las reconexiones, el estado final de sincronización, los intentos de envío y las copias en el servidor.
+
+\paragraph{Prueba con dispositivos reales} Los teléfonos se conectan al hotspot del líder y usan la APK de la revisión evaluada. Antes de cada jornada se comprueban los permisos, el almacenamiento, la batería, la red local, el servidor de ensayo y los mapas offline. El experto de referencia mide los árboles con el receptor GNSS antes de la captura, y sus coordenadas no se muestran a las brigadas. La primera brigada trabaja con dos teléfonos y luego con tres, y la segunda en orden inverso; dentro de cada configuración se alterna el orden de las condiciones. En la condición B, el colaborador desactiva la red local durante 30 segundos mientras captura. Se documentan en la bitácora las horas de desconexión y reconexión, las incidencias y los registros almacenados en el teléfono del líder y recibidos por el servidor. Las exportaciones se contrastan con una lista de 24 entradas esperadas (12 en el teléfono del líder y 12 en el servidor); la confirmación visual en la aplicación no se acepta como prueba de recepción.
+
+El entregable es el conjunto de datos de transacciones de prueba con su bitácora (Sección~\ref{sec:res_campo}).
+
+\subsubsection{Actividad 3: Análisis de impacto y elaboración del informe}
+\label{sec:met_oe2_a3}
+
+Esta actividad corresponde a la evaluación final del modelo Espiral: compara cada registro con el valor esperado, con su copia local y con lo consolidado en el servidor, y calcula los indicadores con sus numeradores y denominadores, por entorno, condición y configuración. Los datos de la simulación los procesa el propio script de evaluación; los de la prueba con dispositivos reales se procesan con Python 3.12, consultas SQL sobre las exportaciones y \path{pyproj} 3.7.2 para las distancias geodésicas. Se describen las diferencias entre A y B, el efecto de la duración del corte y el de suprimir la idempotencia. No se aplican pruebas de significación estadística ni se combinan las dimensiones en una puntuación global. El entregable es el reporte técnico de evaluación (Sección~\ref{sec:res_impacto}).
+
+\section{Entorno tecnológico}
+
+La Tabla~\ref{tab:reproducibilidad} presenta los recursos de hardware y software usados para el desarrollo y la evaluación en los dos entornos. Las versiones resueltas de las dependencias se identifican mediante el archivo de bloqueo del proyecto.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{3.6cm}L{6.7cm}L{4.4cm}@{}}
+\caption{Recursos y configuración tecnológica}
+\label{tab:reproducibilidad}\\
+\toprule
+\textbf{Componente} & \textbf{Configuración} & \textbf{Uso}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Componente} & \textbf{Configuración} & \textbf{Uso}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Aplicación & Repositorio \url{https://github.com/Computacion-UNL/ArbolEc-Movil}, revisión \path{5b10da7} de la rama \path{epic/app-migration}; Expo 57.0.30, React Native 0.86.3 y TypeScript 6.0.3. & Código evaluado.\\
+\addlinespace
+Persistencia & SQLite y Drizzle ORM, con el esquema creado por la migración runtime de la aplicación. & Base local del líder.\\
+\addlinespace
+Ejecución & Node.js 26.13; módulos TypeScript transpilados con \path{load-typescript.cjs}; reloj simulado de \path{node:test} y SQLite en memoria de \path{node:sqlite}. & Simulación de los teléfonos y de la base local.\\
+\addlinespace
+Red & Red TCP en memoria compatible con \path{react-native-tcp-socket}, con cortes por teléfono (\path{collab-harness.cjs}). & Comunicación en estrella entre líder y colaboradores.\\
+\addlinespace
+Servidor & Servidor de ensayo con el contrato de \path{register-complete} de ArbolEc-api, idempotencia por \path{clientRequestId} y fallos inyectados. & Recepción de los registros sincronizados.\\
+\addlinespace
+Evaluación simulada & \path{scripts/evaluation/oe2-experiment.cjs} y \path{storage-harness.cjs}, con generadores aleatorios de semilla fija. & Ejecución de escenarios y cálculo de indicadores.\\
+\addlinespace
+Teléfonos & Tres dispositivos Android 12 o superior, con al menos 4 GB de RAM y 8 GB de almacenamiento libre, con la APK de la revisión evaluada. & Prueba con dispositivos reales, configuraciones de dos y tres nodos.\\
+\addlinespace
+Red y servidor reales & Hotspot del teléfono del líder; backend de ensayo de ArbolEc-api separado del entorno de producción. & Comunicación entre dispositivos y recepción de los registros.\\
+\addlinespace
+Referencia geográfica & Receptor GNSS con corrección RTK, etiquetas y cinta de medición. & Coordenadas de referencia de cada árbol.\\
+\addlinespace
+Análisis de campo & Python 3.12, SQLite y pyproj 3.7.2. & Cálculo de indicadores de la prueba con dispositivos reales.\\
+\end{longtable}
+\endgroup
+
+\section{Técnicas e instrumentos}
+
+Se emplean la verificación funcional automatizada, la observación directa, la medición geográfica y el análisis de los registros que produce la aplicación. En el entorno simulado, el script de evaluación genera los siguientes instrumentos:
+
+\begin{itemize}
+    \item \textbf{Diccionario de datos:} campos evaluados, rol responsable, obligatoriedad y reglas de validación.
+    \item \textbf{Bitácora por árbol} (\path{arboles.csv}): condición, configuración, semilla, colaborador cortado, inicio y duración del corte, decisión y espera del líder, reconexiones, estado de sincronización, intentos de envío y copias en el servidor.
+    \item \textbf{Registro de indicadores} (\path{resultados.json}): valores con numeradores y denominadores por condición y configuración, parámetros de la ejecución y revisión del código.
+\end{itemize}
+
+En la prueba con dispositivos reales se usan:
+
+\begin{itemize}
+    \item \textbf{Bitácora de campo:} versión de la aplicación, teléfonos, conectividad, horas de desconexión y reconexión, e incidencias de cada ejecución.
+    \item \textbf{Referencia forestal independiente:} coordenadas de referencia, método, instrumento e incertidumbre. Solo se aceptan mediciones RTK con solución fija e incertidumbre horizontal no superior a un metro.
+    \item \textbf{Lista de registros esperados:} árboles y destinos previstos, para contrastarlos con las exportaciones del teléfono del líder y del servidor.
+    \item \textbf{Registro de indicadores:} valores calculados con sus numeradores, denominadores y metas.
+\end{itemize}
+
+En la validación de usabilidad del OE1 se emplearon la observación directa durante los ciclos de campo y la encuesta digital descrita en la Actividad~3 (\refanexo{plan-usabilidad} y \refanexo{encuesta-usabilidad}); sus respuestas se analizaron con estadística descriptiva.
+
+\section{Reproducibilidad y trazabilidad}
+
+La evaluación es determinista: con las mismas semillas y la misma revisión del código produce los mismos resultados. Se ejecuta con \path{node scripts/evaluation/oe2-experiment.cjs} desde la raíz del repositorio de la aplicación y escribe la bitácora y el registro de indicadores en \path{documentation/evaluacion-oe2/}. Las variables \path{OE2_SEEDS}, \path{OE2_SENS_SEEDS} y \path{OE2_TREES} permiten cambiar el número de sesiones y de árboles. El script registra en sus resultados la revisión del código, la versión de Node.js y todos los parámetros. En la prueba con dispositivos reales se conservan la APK usada, las exportaciones originales del teléfono del líder y del servidor, la bitácora de campo y los scripts de cálculo. Las configuraciones compartidas excluyen credenciales, tokens y contraseñas.
+
+\section{Consideraciones éticas}
+
+La prueba con dispositivos reales involucra a personas, fotografías de campo y software de terceros, y la evaluación simulada usa datos sintéticos. En ambos casos se adoptaron medidas para proteger a los participantes, respetar las licencias y usar los datos solo con fines de investigación.
+
+\subsection{Privacidad y protección de datos}
+
+La participación en la prueba con dispositivos reales es voluntaria. Antes de empezar, cada participante conoce los objetivos, las tareas y el uso que se dará a la información, y puede retirarse sin consecuencias académicas ni institucionales.
+
+El conjunto de datos del análisis no contiene nombres, cédulas, teléfonos ni correos: árboles, brigadas y ejecuciones se identifican con etiquetas técnicas. Las credenciales y los datos de sesión se mantienen fuera de las exportaciones. Las fotografías muestran solo los árboles, sin rostros, placas ni pantallas personales, y se revisan sus metadatos. Los archivos se guardan con acceso restringido mientras dure la evaluación y, al terminar, se conservan, eliminan o anonimizan según el procedimiento institucional. Los registros de la evaluación simulada son sintéticos y no contienen datos personales. En la validación de usabilidad, el plan establece la participación voluntaria con consentimiento informado, y el informe presenta solo resultados agregados, sin identificar a los participantes.
+
+\subsection{Licenciamiento y uso de datos}
+
+React Native, Expo, Drizzle ORM, SQLite y las demás dependencias se usan según sus licencias, y se registran sus versiones para saber qué componentes integra el software. La cartografía de Mapbox se emplea conforme a sus condiciones de servicio y de atribución. No se incorporan fotografías, bases de datos ni mapas de terceros sin comprobar antes que su uso está permitido, y el código propio conserva la identificación de su autoría y de las dependencias externas.
+
+\subsection{Uso responsable de la información}
+
+Los resultados se informan con sus numeradores y denominadores, incluidos los registros que no llegaron al servidor o quedaron como borrador. Los valores simulados y los de la prueba con dispositivos reales se presentan por separado, ningún valor simulado se presenta como medición de campo, y las metas no se ajustan a los resultados. Los datos forestales de la prueba no constituyen un diagnóstico del estado de los árboles.
+
+\subsection{Cumplimiento normativo}
+
+El tratamiento de datos personales en la aplicación se rige por la Ley Orgánica de Protección de Datos Personales del Ecuador y su Reglamento \cite{LeyEc_ProteccionDatosPersonales_2021}, con criterios de finalidad, minimización y acceso restringido. La propiedad intelectual se ajusta al Código Orgánico de la Economía Social de los Conocimientos, Creatividad e Innovación y a las licencias de cada componente. La prueba con dispositivos reales cuenta con la coordinación y autorización de la Universidad para acceder a las áreas verdes del campus.
+
+\subsection{Uso de la IA}
+
+Se utilizaron herramientas de inteligencia artificial generativa como apoyo: Perplexity para la búsqueda inicial de literatura, Antigravity CLI para estructurar y depurar código, Gemini y DeepSeek para organizar ideas y redactar, ChatGPT para revisar contenidos y archivos LaTeX, y Claude Code para revisar la redacción, reorganizar capítulos, ajustar el formato LaTeX y programar los scripts de la evaluación simulada del OE2. Ninguna de ellas sustituyó la revisión académica ni la obtención de evidencias: las referencias, las decisiones técnicas, las fórmulas, los scripts y las interpretaciones deben ser contrastados por el autor, y los resultados del OE2 provienen de la ejecución del script sobre el código de la aplicación y de la prueba con dispositivos reales, no de respuestas generadas. Tampoco se comparten credenciales ni datos confidenciales con estos servicios sin autorización. El autor asume la responsabilidad del contenido, y el detalle de herramientas, propósitos y secciones intervenidas se registra en el anexo de declaración de uso de IA.
+
+\section{Limitaciones metodológicas}
+\label{sec:met_limitaciones}
+
+La evaluación simulada reemplaza la red, el reloj y el servidor, y sus integrantes siguen un procedimiento fijo; por eso mide el comportamiento de la arquitectura, no el de personas reales, y su servidor de ensayo reproduce el contrato de ArbolEC-api, pero no su base MySQL ni su carga. La prueba con dispositivos reales compensa esas limitaciones, pero su muestra de 12 árboles del campus, seleccionada por conveniencia, no permite generalizar al arbolado urbano de Loja, y como A y B se aplican sobre árboles distintos, sus diferencias no se atribuyen solo a la interrupción. La exactitud geográfica depende de la calidad de la referencia GNSS. Ninguno de los dos entornos incluye la caída del coordinador ni el modo de registro en cadena; este último tiene pruebas automatizadas propias. La validación de usabilidad mide la percepción posterior al uso de una muestra por conveniencia de 12 participantes; sus resultados no se generalizan a otros usuarios, y los tiempos y errores de los ciclos de campo se registraron solo de forma cualitativa. Por último, los resultados describen los escenarios ejecutados y no demuestran superioridad frente al registro manual u otras arquitecturas.

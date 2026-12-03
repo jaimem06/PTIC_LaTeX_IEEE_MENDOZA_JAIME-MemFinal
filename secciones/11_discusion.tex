@@ -1,0 +1,91 @@
+\chapter{Discusión}
+\label{ch:discusion}
+
+Este capítulo interpreta los resultados de cada objetivo específico, los contrasta con los trabajos relacionados y presenta las limitaciones, las implicaciones tecnológicas, la contribución y el nivel de madurez del prototipo, y el balance del presupuesto.
+
+\section{Discusión Objetivo Específico 1}
+\label{sec:discusion_oe1}
+
+El OE1 produjo un prototipo que amplía la plataforma ArbolEC \cite{4_Gonzalez_Jhonny_2023} y el antecedente de captura móvil in situ \cite{8_Toledo_Iniguez_2024} con dos capacidades que estos no tenían: conservar los registros en el dispositivo cuando no hay Internet y repartir la captura de un mismo árbol entre los integrantes de una brigada. Los trabajos sobre inventarios digitales respaldan el uso de dispositivos móviles en el levantamiento de información \cite{1_Sarango_Ordonez,5_Ahamed_2023,12_Sandim_André_2023}, pero en ellos cada dispositivo trabaja de forma aislada.
+
+La decisión arquitectónica central es separar tres responsabilidades: la persistencia local en SQLite, la comunicación TCP en la red local y la sincronización diferida con el servidor. Esta separación permite que la captura no dependa de la plataforma. Las transacciones ACID, sin embargo, solo garantizan la integridad dentro de cada teléfono; la coherencia entre dispositivos y servidor depende de los identificadores UUID, de los estados de sincronización y de la política de reintentos, que distingue los errores transitorios de los que requieren atención del usuario.
+
+En la colaboración, el bloqueo de secciones por rol evita los conflictos en lugar de resolverlos: cada teléfono transmite solo los campos de su especialidad y el receptor descarta los no autorizados. Esta opción es más simple que fusionar réplicas, pero su eficacia depende de que los roles se respeten en todos los dispositivos y concentra en el coordinador la recepción, la retransmisión y el guardado, lo que lo convierte en el punto crítico de la sesión. El contexto multi-tenant reduce el riesgo de operar en un municipio equivocado, aunque el aislamiento real lo asegura la autorización del backend.
+
+En conjunto, los requisitos, los modelos UML, el código y las 404 pruebas automatizadas mantienen una correspondencia verificable. Esa correspondencia demuestra que el diseño se materializó en software. El OE2 contrasta su comportamiento en un entorno simulado y con dispositivos reales; el reporte ciudadano queda fuera de la evaluación.
+
+La validación de usabilidad añade la perspectiva de los usuarios. A diferencia del análisis de QField, que valoró la usabilidad de forma cualitativa \cite{15_Qfield_2024}, esta validación cuantifica la percepción con una escala estandarizada: los 12 participantes otorgaron un puntaje SUS medio de 75,63 y valoraron los tres módulos por encima de 4 sobre 5 (\refanexo{informe-usabilidad}). Sus comentarios, sin embargo, mencionan pérdidas de registros temporales al recuperar la conexión a Internet, mientras que en la evaluación simulada ningún registro se perdió en la sincronización con el servidor. La diferencia puede deberse a condiciones que la simulación no reproduce, como el cierre de la aplicación, o a versiones anteriores a las correcciones de los ciclos de campo; los comentarios no permiten establecer la causa, por lo que el caso debe reproducirse en la prueba con dispositivos reales. La muestra por conveniencia y el carácter perceptivo del cuestionario impiden generalizar estos resultados a otros usuarios.
+
+\section{Discusión del Objetivo Específico 2}
+\label{sec:discusion_oe2}
+
+El resultado principal del OE2 es que un corte de 30~segundos en un colaborador no alteró ningún indicador. Como el diseño es pareado, las condiciones A y B usaron los mismos árboles y el mismo orden de edición, y obtuvieron valores idénticos: 100\,\% de completitud, coincidencia, fidelidad y trazabilidad, y 0\,\% de contradicciones y duplicados. Cada indicador se explica por un mecanismo concreto:
+\begin{itemize}
+    \item Los 1\,703 campos escritos sin conexión llegaron al líder porque la sesión reenvía la sección propia al reconectarse.
+    \item No hubo contradicciones porque el bloqueo de secciones impide que dos teléfonos escriban el mismo campo.
+    \item La fidelidad del 100\,\%, que incluye las correcciones, muestra que ningún mensaje tardío sobrescribió un valor más reciente, gracias al identificador de ronda.
+    \item No hubo duplicados pese a 99 reintentos y a las respuestas perdidas, porque el registro se guarda primero en SQLite y se envía con la clave \path{clientRequestId}.
+\end{itemize}
+
+El análisis de sensibilidad encuentra el límite del mecanismo. Con cortes de hasta 60~segundos la recuperación es completa; a partir de 90~segundos, casi todos los árboles quedan como borrador y la base local pierde cerca del 27\,\% de los campos obligatorios. La causa no es la topología en estrella, sino la forma en que la aplicación reanuda una sesión cerrada. Tras 90~segundos sin el líder, la sesión del colaborador termina; al volver a unirse, su sección se reemplaza por la del líder en lugar de reenviarse, y lo escrito sin conexión desaparece. Aun en estos escenarios no hubo contradicciones ni duplicados: la arquitectura no corrompe los datos, pero deja de entregarlos. Corregir esa reconciliación (reenviar la sección propia también al reunirse) extendería la recuperación a cortes largos sin cambiar la arquitectura.
+
+La ablación cuantifica la aportación de la idempotencia. Con los mismos fallos del servidor, suprimir la clave elevó la duplicidad al 10,11\,\% y bajó la trazabilidad al 89,17\,\%, porque cada respuesta perdida seguida de un reintento crea otro árbol en el servidor. El backend real ya aplica la restricción única por tenant y \path{clientRequestId}, de modo que este mecanismo protege la integridad cuando la red móvil es inestable.
+
+Frente a los trabajos relacionados, el sistema de Flutter y SQLite de Bhoye et~al.\ informó un 98\,\% de completitud con encuestadores que sincronizan cada uno con la nube \cite{bhoye_intelligent_2026}. Esa cifra mide cuánto llenan las personas, mientras que la de este estudio mide cuánto conserva la arquitectura de lo que se escribió, por lo que no son directamente comparables. Ambas son complementarias: una completitud humana alta solo se traslada al servidor si la arquitectura no pierde datos, y aquí no los perdió en cortes de hasta 60~segundos. La arquitectura CAMS-F, también evaluada mediante simulación, mantuvo entre 96\,\% y 99\,\% de disponibilidad fusionando réplicas con CRDT \cite{herrera_cams_2026}. Este estudio muestra que, en un dominio acotado, evitar los conflictos mediante roles produce 0\,\% de contradicciones sin necesidad de fusionar. Las dimensiones evaluadas siguen el modelo de calidad de datos de ISO/IEC 25012 \cite{ISO25012_2008}, lo que facilita comparar estos resultados con otras evaluaciones.
+
+% PENDIENTE: contrastar aquí los resultados simulados con los de la prueba con dispositivos reales (Tabla~\ref{tab:indicadores_real}).
+La prueba con dispositivos reales permite contrastar estos resultados con la red y los participantes reales, y medir la exactitud geográfica frente a la referencia GNSS (Sección~\ref{sec:res_indicadores_real}).
+
+Respecto del objetivo general, los resultados indican que la arquitectura offline-first en estrella conserva la calidad y la integridad de los datos ante desconexiones de un colaborador menores de 90~segundos, y que el punto débil está en la reanudación de sesiones largas, no en la persistencia ni en la sincronización.
+
+\section{Limitaciones}
+\label{sec:limitaciones}
+
+En el entorno simulado, la red, el reloj y el servidor son controlados y los integrantes siguen un procedimiento fijo. Por eso esos resultados describen el comportamiento de la arquitectura, no el de brigadas reales, y no incluyen pérdidas parciales de paquetes, latencias variables ni errores humanos de captura; la prueba con dispositivos reales los complementa, con una muestra pequeña y no representativa del arbolado de Loja. La exactitud geográfica depende de la calidad de la referencia GNSS. El servidor de ensayo reproduce el contrato de ArbolEC-api, pero no su base MySQL ni su carga. No se evaluaron la caída del coordinador, que interrumpe la sesión completa, ni el modo de registro en cadena. Por último, la evaluación es descriptiva y no compara la arquitectura con el registro manual.
+
+\section{Implicaciones tecnológicas}
+\label{sec:implicaciones}
+
+Los resultados muestran que la robustez de una arquitectura offline-first depende tanto de sus mecanismos de reconciliación como de su topología. La persistencia local antes del envío y la clave de idempotencia bastaron para que ningún dato se perdiera ni se duplicara en la sincronización con un servidor inestable. En cambio, la reanudación tras una sesión cerrada es el punto que define cuánto tiempo puede un colaborador trabajar desconectado. También muestran la utilidad de evaluar con el código real en un entorno controlado: el defecto de reanudación se detectó y se reprodujo antes de cualquier prueba en campo. La concentración de la coordinación en el líder sigue exigiendo un mecanismo de recuperación ante su pérdida, y el reporte ciudadano debe mantenerse separado del inventario.
+
+\section{Contribución tecnológica y proyección hacia innovación}
+\label{sec:contribucion_trl}
+
+La contribución del trabajo es integrar en una aplicación móvil del arbolado urbano la captura offline-first, la persistencia local, la sincronización bidireccional y la colaboración en estrella sin Internet, y evaluar con cinco indicadores la calidad de los datos que produce. A ello se suma un procedimiento de evaluación reproducible que ejecuta el código real bajo cortes de red y fallos del servidor, y que puede repetirse tras cada cambio de la aplicación. El prototipo permite organizar el levantamiento por especialidades, con cada integrante de la brigada a cargo de su sección, y el reporte ciudadano abre una vía para que la comunidad comunique incidencias.
+
+Desde la perspectiva de la innovación, el aporte está en el modo de trabajo más que en una tecnología aislada. SQLite, TCP y la sincronización diferida son conocidos, pero su combinación permite que una brigada sin Internet consolide en campo un único registro por árbol con los aportes de varios especialistas, en lugar de transcribir después formularios separados. Esta organización podría reducir el trabajo posterior de oficina; sin embargo, el estudio no midió tiempos ni productividad, por lo que ese beneficio queda como hipótesis. Su incorporación a las actividades de inventario de Loja requiere corregir la reanudación de sesiones largas, validar el prototipo en campo y añadir la recuperación ante la caída del coordinador.
+
+\subsection{Nivel de madurez tecnológica (TRL)}
+
+Los componentes del prototipo se integraron y se validaron en un entorno de laboratorio que ejecuta su código real con red, reloj y servidor simulados, lo que corresponde al TRL~4 \cite{Mankins_TRL_2009}. La prueba con dispositivos reales en el campus corresponde a la validación en un entorno relevante (TRL~5); para el TRL~6 faltaría demostrarlo con la plataforma institucional en producción.
+% PENDIENTE: si la prueba con dispositivos reales confirma los resultados, asignar el TRL~5.
+
+\section{Presupuesto y financiamiento}
+\label{sec:presupuesto}
+
+El presupuesto inicial se estimó en 7.429,36 USD: 6.753,96 USD de talento humano, servicios, hardware y software, y 675,40 USD de imprevistos. La Tabla~\ref{tab:balance_presupuesto} compara lo planificado con lo registrado. El talento humano (3.884,00 USD) valora las 360 horas del estudiante y las 16 horas de asesoría, y no implica un pago en efectivo. Los servicios y viáticos (292,00 USD) se mantuvieron según los gastos confirmados. No se compró hardware: se usaron equipos del estudiante y una tableta prestada por la Universidad Nacional de Loja. Las licencias de Google Play Developer y Apple Developer las cubrió la Universidad, por lo que el desembolso personal en software fue nulo. Los imprevistos sumaron 90,00 USD: un cargador (10,00 USD) y la reparación de la pantalla de un teléfono (80,00 USD).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{Balance entre presupuesto planificado y ejecución económica identificada}
+\label{tab:balance_presupuesto}
+\begin{tabular}{@{}p{2.4cm}>{\raggedleft\arraybackslash}p{1.8cm}>{\raggedleft\arraybackslash}p{1.8cm}p{5.5cm}@{}}
+\toprule
+\textbf{Rubro} & \textbf{\shortstack{Planificado\\(USD)}} & \textbf{\shortstack{Registrado\\(USD)}} & \textbf{Observación}\\
+\midrule
+Talento humano & 3.884,00 & 3.884,00 & Valoración económica del trabajo y asesoría.\\
+Servicios y viáticos & 292,00 & 292,00 & Gastos confirmados.\\
+Hardware e infraestructura & 2.525,00 & 0,00 & Se utilizaron equipos existentes y una tableta prestada.\\
+Software y herramientas & 52,96 & 0,00 & Licencias de Google Play y Apple Developer cubiertas por la UNL; valor no cuantificado.\\
+\midrule
+Subtotal & 6.753,96 & 4.176,00 & No incluye aportes institucionales ni recursos en especie no valorados.\\
+Imprevistos & 675,40 & 90,00 & Cargador: 10,00 USD; reparación de pantalla: 80,00 USD.\\
+\midrule
+\textbf{Total identificado} & \textbf{7.429,36} & \textbf{4.266,00} & \textbf{Balance parcial de los valores registrados.}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La diferencia entre lo planificado y lo registrado es de 3.163,36 USD, pero no constituye un ahorro definitivo, porque el registro no valora los equipos propios, el préstamo de la tableta ni las licencias pagadas por la Universidad. El financiamiento fue mixto: el estudiante aportó el trabajo técnico, los servicios, los imprevistos y sus equipos, y la Universidad Nacional de Loja, la tableta y las licencias de publicación.

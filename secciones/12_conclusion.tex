@@ -1,0 +1,20 @@
+\chapter{Conclusiones}
+\label{ch:conclusiones}
+
+Las conclusiones responden a la pregunta de investigación, al objetivo general y a cada objetivo específico a partir de los resultados del Capítulo~\ref{ch:resultados}.
+
+\begin{enumerate}
+    \item En respuesta a la pregunta de investigación y al objetivo general, la arquitectura distribuida offline-first en topología estrella conserva la calidad y la integridad de los datos del inventario colaborativo cuando un colaborador pierde la conexión durante menos de 90~segundos. En la evaluación con el código real de la aplicación, la condición con un corte de 30~segundos obtuvo los mismos valores que la condición sin cortes en los cinco indicadores. La influencia de la arquitectura es distinta según el indicador. La consistencia y la duplicidad no se afectan en ninguna condición: no aparecen contradicciones ni duplicados, y la ablación atribuye la ausencia de duplicados a la clave de idempotencia. La completitud y la trazabilidad, en cambio, dependen de la duración del corte. El límite no está en la persistencia ni en la sincronización, sino en la reanudación de la sesión colaborativa después de cortes de 90~segundos o más.
+
+    \item Respecto al primer objetivo específico, se desarrolló una aplicación móvil offline-first que cubre 29 requisitos funcionales y 14 no funcionales, documentados en 24 diagramas UML. Implementa persistencia local en SQLite, sincronización bidireccional con reintentos e idempotencia, gestión multi-tenant, colaboración en estrella sobre TCP con edición por roles y reporte ciudadano. El código supera 404 pruebas automatizadas y se distribuye como APK, acompañada de una guía de uso. La validación de usabilidad con 12 participantes obtuvo un puntaje SUS medio de 75,63 y cumplió los cuatro criterios de acreditación del plan. Su funcionamiento con teléfonos reales se valida en la prueba con dispositivos reales del OE2.
+
+    \item En cuanto al segundo objetivo específico, sobre 480 árboles simulados con un diseño pareado, las condiciones A y B alcanzaron:
+    \begin{itemize}
+        \item 100\,\% de completitud en los campos obligatorios (9\,360/9\,360) y en los opcionales;
+        \item 0\,\% de contradicciones lógicas;
+        \item 100\,\% de coincidencia entre la base local y el servidor, y 100\,\% de fidelidad con lo escrito por cada responsable;
+        \item un error geodésico introducido de 0~m;
+        \item 100\,\% de trazabilidad técnica y 0\,\% de duplicidad, pese a 99 reintentos por fallos del servidor en cada condición.
+    \end{itemize}
+    Con cortes de 90~segundos o más, 119 de cada 120 árboles quedaron como borrador y la base local conservó cerca del 73\,\% de los campos obligatorios, aunque sin contradicciones ni duplicados. Sin la clave de idempotencia, la duplicidad habría sido del 10,11\,\%. En exactitud, la conclusión se limita a lo que mide el entorno simulado: la arquitectura no altera la coordenada capturada entre el teléfono del líder y el servidor. La distancia entre esa coordenada y la posición real del árbol depende del receptor GNSS del teléfono y no de la arquitectura, por lo que se mide en la prueba con dispositivos reales frente a una referencia independiente (Sección~\ref{sec:res_indicadores_real}). % PENDIENTE: añadir los resultados de la prueba con dispositivos reales (indicadores y exactitud geográfica) y ajustar la conclusión general si difieren.
+\end{enumerate}

@@ -1,0 +1,1348 @@
+\clearpage
+\chapter{Resultados}
+\label{ch:resultados}
+
+Este capítulo presenta los resultados en el mismo orden del procedimiento metodológico. La Sección~\ref{sec:res_oe1} corresponde al primer objetivo específico y reúne los entregables de sus tres actividades: el documento de arquitectura, el código fuente del núcleo móvil y el prototipo ejecutable. La Sección~\ref{sec:res_oe2} corresponde al segundo objetivo específico: el plan de evaluación, la ejecución de los escenarios simulados y de la prueba con dispositivos reales, y los indicadores de calidad de datos obtenidos.
+
+% Cada figura se coloca inmediatamente después del párrafo que la describe ([H]).
+
+\section{Objetivo Específico 1: Desarrollar una aplicación móvil offline-first que permita la captura y sincronización colaborativa de información del arbolado urbano mediante una arquitectura distribuida en topología estrella}
+\label{sec:res_oe1}
+
+Esta sección presenta los resultados de las tres actividades del primer objetivo específico, cuyos entregables son el documento de arquitectura del sistema, el código fuente del núcleo móvil con persistencia relacional embebida y el prototipo móvil ejecutable habilitado para la interconexión P2P.
+
+\subsection{Diseño arquitectónico y especificación de requisitos}
+\label{sec:res_diseno}
+
+El entregable de esta actividad es el documento de arquitectura del sistema (\refanexo{arquitectura}), que reúne la especificación de requisitos y los modelos UML de la arquitectura lógica y física. Esta sección resume su contenido; el detalle completo está en los anexos.
+
+\subsubsection{Especificación de requisitos}
+\label{sec:res_requisitos}
+
+La especificación inicial, redactada con el formato IEEE 830 y validada el 12 de febrero de 2026, definió 14 requisitos funcionales y 12 no funcionales (\refanexo{requisitos}). La versión 2.0 del documento de arquitectura (\refanexo{arquitectura}) la actualizó a los 29 requisitos funcionales (RF01--RF29) y 14 no funcionales (RNF01--RNF14) vigentes. La Tabla~\ref{tab:requisitos_oe1} agrupa los requisitos funcionales según las capacidades de la aplicación.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{2.1cm}L{4.1cm}L{8.1cm}@{}}
+\caption{Agrupación de requisitos funcionales}
+\label{tab:requisitos_oe1}\\
+\toprule
+Códigos & Función & Alcance definido\\
+\midrule
+\endfirsthead
+\toprule
+Códigos & Función & Alcance definido\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+RF01--RF03 & Cuenta del investigador & Inicio de sesión, actualización de perfil y recuperación de contraseña.\\
+\addlinespace
+RF04--RF09 & Captura guiada & Ubicación; información visual e identificación; mediciones; estado fitosanitario; riesgos; revisión final.\\
+\addlinespace
+RF10--RF11 & Persistencia y actualización & Guardado offline y edición de la información del árbol.\\
+\addlinespace
+RF12--RF16 & Consulta y continuidad & Consulta detallada, conservación de pantalla y datos ante interrupciones, cálculo de circunferencia y diámetro, y revisión por secciones.\\
+\addlinespace
+RF17--RF21 & Inventario colaborativo & Creación y unión a sesión TCP/IP, asignación de especialidades, intercambio bidireccional y consolidación en el coordinador.\\
+\addlinespace
+RF22 & Catálogos taxonómicos & Gestión de familias, especies y nombres comunes, según los permisos establecidos.\\
+\addlinespace
+RF23--RF27 & Exploración geográfica & Mapa, escaneo QR, consulta de ficha, búsqueda y filtros, y centrado en la ubicación actual.\\
+\addlinespace
+RF28 & Solicitud de cuenta & Registro de datos para aprobación de acceso a información detallada.\\
+\addlinespace
+RF29 & Reporte ciudadano & Comunicación de incidencias georreferenciadas del arbolado.\\
+\end{longtable}
+\endgroup
+
+La Tabla~\ref{tab:rnf_oe1} agrupa los requisitos no funcionales según el atributo de calidad que regulan.
+
+% PENDIENTE: si se desea una fila por requisito, copiar el enunciado exacto de RNF01--RNF14 desde el documento de arquitectura (\refanexo{arquitectura}).
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{2.4cm}L{3.6cm}L{8.3cm}@{}}
+\caption{Agrupación de requisitos no funcionales}
+\label{tab:rnf_oe1}\\
+\toprule
+Códigos & Atributo de calidad & Condición definida\\
+\midrule
+\endfirsthead
+\toprule
+Códigos & Atributo de calidad & Condición definida\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+RNF01--RNF04 & Usabilidad & Interacción con la aplicación y captura guiada del registro por pasos.\\
+\addlinespace
+RNF05--RNF07 & Disponibilidad & Operación de la aplicación y disponibilidad del servicio. RNF06 fija un objetivo de disponibilidad del 90\,\% como criterio de diseño; no es un valor medido.\\
+\addlinespace
+RNF08--RNF10 & Desempeño & Condiciones de desempeño de la aplicación en el dispositivo.\\
+\addlinespace
+RNF11--RNF12 & Seguridad e integridad & Control de acceso por roles e integridad transaccional de la base de datos local.\\
+\addlinespace
+RNF13 & Consistencia entre dispositivos & Tratamiento de los conflictos del inventario colaborativo. Se evitan mediante la edición por secciones según el rol, sin política de última escritura (Sección~\ref{sec:res_roles}).\\
+\addlinespace
+RNF14 & Operabilidad offline & Captura y almacenamiento de registros sin conexión a Internet.\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Modelado de la arquitectura}
+\label{sec:res_modelado}
+
+La arquitectura se modeló con UML desde cinco perspectivas complementarias, resumidas en la Tabla~\ref{tab:modelos_uml}. Los 24 diagramas se presentan en el orden de la tabla.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{3.3cm}L{6.4cm}L{1.8cm}L{2.8cm}@{}}
+\caption{Modelos UML del documento de arquitectura}
+\label{tab:modelos_uml}\\
+\toprule
+Modelo & Qué representa & Diagramas & Figuras\\
+\midrule
+\endfirsthead
+\toprule
+Modelo & Qué representa & Diagramas & Figuras\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Casos de uso & Funcionalidades de la aplicación para cada actor. & 4 & \ref{fig:cu-sesion}--\ref{fig:cu-ciudadano}\\
+\addlinespace
+Modelo de dominio & Conceptos del negocio y sus relaciones (vista conceptual). & 7 & \ref{fig:dominio}--\ref{fig:dominio-reporte}\\
+\addlinespace
+Paquetes & Organización del código en capas (arquitectura lógica). & 1 & \ref{fig:paquetes}\\
+\addlinespace
+Despliegue & Nodos, componentes y comunicaciones (arquitectura física). & 2 & \ref{fig:despliegue-nodos}--\ref{fig:despliegue-componentes}\\
+\addlinespace
+Secuencia & Intercambio de mensajes en la captura offline, el inventario colaborativo y el reporte ciudadano. & 10 & \ref{fig:sec-registro}--\ref{fig:sec-reporte}\\
+\end{longtable}
+\endgroup
+
+\paragraph{Modelo de casos de uso}
+
+El modelo de casos de uso considera cuatro actores. El técnico de campo registra y gestiona el inventario; el administrador dispone de sus mismas operaciones y, además, asigna o descarta los reportes ciudadanos; el ciudadano sin cuenta consulta el arbolado y reporta problemas; y la plataforma ArbolEC participa como sistema externo («system») que autentica, publica catálogos, recibe los registros y gestiona los reportes. En el inventario colaborativo, un técnico actúa como líder de brigada: crea el grupo, incorpora a los colaboradores y les asigna un rol.
+
+La Figura~\ref{fig:cu-sesion} muestra el inicio de sesión, la preparación del tenant y el registro individual de un árbol.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/casos-uso-1-sesion-registro.png}
+\caption{Casos de uso: sesión del técnico y registro individual de árboles.}
+\label{fig:cu-sesion}
+\end{figure}
+
+La Figura~\ref{fig:cu-colab} muestra el inventario colaborativo: el líder crea el grupo y asigna los roles, y cada colaborador completa la sección de su rol.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/casos-uso-2-inventario-colaborativo.png}
+\caption{Casos de uso: inventario colaborativo entre líder y colaboradores.}
+\label{fig:cu-colab}
+\end{figure}
+
+La Figura~\ref{fig:cu-registros} muestra la gestión y sincronización de los registros, la consulta del inventario y la atención de reportes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/casos-uso-3-registros-inventario.png}
+\caption{Casos de uso: consulta y gestión de los registros y del inventario.}
+\label{fig:cu-registros}
+\end{figure}
+
+La Figura~\ref{fig:cu-ciudadano} muestra la consulta pública, el reporte ciudadano y su asignación o descarte por el administrador.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/casos-uso-4-ciudadano-administrador.png}
+\caption{Casos de uso: ciudadano sin cuenta y administrador.}
+\label{fig:cu-ciudadano}
+\end{figure}
+
+\paragraph{Modelo de dominio}
+
+El modelo de dominio usa la notación del diagrama de clases de UML en el nivel conceptual: cada concepto muestra su nombre y sus atributos principales, sin tipos ni operaciones. Este nivel permite que los especialistas forestales validen el vocabulario del inventario y sirve de base al esquema de datos. El modelo se dividió en una vista general y seis bloques; las clases grises con borde discontinuo remiten a otro bloque, y la descripción de cada clase está en el \refanexo{arquitectura}.
+
+La Figura~\ref{fig:dominio} presenta la vista general de los seis bloques y sus relaciones.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/dominio-1-vista-general.png}
+\caption{Modelo de dominio: vista general de los bloques y sus relaciones.}
+\label{fig:dominio}
+\end{figure}
+
+La Figura~\ref{fig:dominio-territorio} muestra el territorio (país, provincia, cantón y parroquia), el municipio cliente y la asignación de usuarios.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/dominio-2-territorio-organizacion.png}
+\caption{Modelo de dominio: territorio, municipio cliente y asignación de usuarios.}
+\label{fig:dominio-territorio}
+\end{figure}
+
+La Figura~\ref{fig:dominio-arbol} muestra el árbol con su taxonomía y el registro local que espera ser enviado a la plataforma.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/dominio-3-arbol-taxonomia.png}
+\caption{Modelo de dominio: árbol, taxonomía y registro local pendiente de envío.}
+\label{fig:dominio-arbol}
+\end{figure}
+
+La Figura~\ref{fig:dominio-ubicacion} muestra el sitio del árbol, su configuración por municipio y sus secciones.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/dominio-4-ubicacion-arbol.png}
+\caption{Modelo de dominio: sitios, configuración por municipio y secciones.}
+\label{fig:dominio-ubicacion}
+\end{figure}
+
+La Figura~\ref{fig:dominio-mediciones} muestra las mediciones y los inconvenientes del árbol, definidos por catálogos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/dominio-5-mediciones-inconvenientes.png}
+\caption{Modelo de dominio: características medidas e inconvenientes definidos por catálogos.}
+\label{fig:dominio-mediciones}
+\end{figure}
+
+La Figura~\ref{fig:dominio-sesion} muestra la sesión colaborativa con sus integrantes, roles, formulario compartido, cola de árboles y bitácora.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/dominio-6-sesion-colaborativa.png}
+\caption{Modelo de dominio: sesión colaborativa, integrantes, roles, cola de árboles y bitácora.}
+\label{fig:dominio-sesion}
+\end{figure}
+
+La Figura~\ref{fig:dominio-reporte} muestra el reporte ciudadano con sus fotografías, tipos de problema, estados y prioridad.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/dominio-7-reporte-ciudadano.png}
+\caption{Modelo de dominio: reporte ciudadano, fotos, estados y prioridad.}
+\label{fig:dominio-reporte}
+\end{figure}
+
+\paragraph{Diagrama de paquetes}
+
+La Figura~\ref{fig:paquetes} representa la arquitectura lógica en tres capas: presentación (pantallas, navegación y estado de la interfaz), dominio y servicios (sincronización, servicios de cada módulo y módulo colaborativo) e infraestructura (base de datos local, configuración y módulos nativos).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/paquetes.png}
+\caption{Diagrama de paquetes de la aplicación móvil.}
+\label{fig:paquetes}
+\end{figure}
+
+\paragraph{Diagrama de despliegue}
+
+La Figura~\ref{fig:despliegue-nodos} muestra la arquitectura física: el teléfono del líder y hasta dos colaboradores se conectan por TCP (puerto 8888) en la red local del líder, sin Internet. La plataforma ArbolEC se compone del servidor de aplicación de la Universidad Nacional de Loja (NGINX, API en Node.js y archivos fotográficos) y de un servidor MySQL con los datos separados por cantón; la comunicación con ella y con los servicios de notificaciones, Mapbox y correo usa HTTPS.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/despliegue-1-nodos-comunicaciones.png}
+\caption{Diagrama de despliegue: nodos y comunicaciones.}
+\label{fig:despliegue-nodos}
+\end{figure}
+
+La Figura~\ref{fig:despliegue-componentes} detalla los componentes internos de cada nodo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/despliegue-2-componentes-internos.png}
+\caption{Diagrama de despliegue: componentes internos de cada nodo.}
+\label{fig:despliegue-componentes}
+\end{figure}
+
+\paragraph{Diagramas de secuencia}
+
+Los diagramas de secuencia representan tres procesos, divididos por fases en figuras consecutivas. La Tabla~\ref{tab:secuencias} resume los escenarios alternativos de cada uno.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{3.6cm}L{2.4cm}L{8.3cm}@{}}
+\caption{Procesos modelados con diagramas de secuencia}
+\label{tab:secuencias}\\
+\toprule
+Proceso & Figuras & Escenarios alternativos\\
+\midrule
+\endfirsthead
+\toprule
+Proceso & Figuras & Escenarios alternativos\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Captura sin conexión y sincronización diferida & \ref{fig:sec-registro}--\ref{fig:sec-envio} & Aceptación del registro; datos recibidos con fotografías pendientes; error temporal con nuevo intento; rechazo definitivo que requiere atención.\\
+\addlinespace
+Inventario colaborativo & \ref{fig:sec-colab-grupo}--\ref{fig:sec-colab-guardado} & Pérdida de conexión de un colaborador y reincorporación sin descartar los datos registrados.\\
+\addlinespace
+Reporte ciudadano & \ref{fig:sec-reporte-formulario}--\ref{fig:sec-reporte} & Aviso de distancia al árbol; falta de conexión; bloqueo por límites antispam; rechazo del reporte; corte de la conexión durante el envío.\\
+\end{longtable}
+\endgroup
+
+La Figura~\ref{fig:sec-registro} muestra el registro de un árbol sin Internet: la aplicación valida los datos, los guarda en SQLite y deja el registro pendiente de sincronización.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/sec-registro-offline-1-registro-sin-internet.png}
+\caption{Diagrama de secuencia del registro de un árbol sin conexión a Internet.}
+\label{fig:sec-registro}
+\end{figure}
+
+La Figura~\ref{fig:sec-sync-inicio} muestra cómo, al recuperar la conexión, el sincronizador obtiene los registros pendientes sin permitir dos ejecuciones simultáneas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/sec-registro-offline-2-inicio-sincronizacion.png}
+\caption{Diagrama de secuencia del inicio de la sincronización al recuperar la conexión a Internet.}
+\label{fig:sec-sync-inicio}
+\end{figure}
+
+La Figura~\ref{fig:sec-envio} muestra el envío de cada registro a la plataforma y sus cuatro desenlaces.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/sec-registro-offline-3-envio-registro.png}
+\caption{Diagrama de secuencia del envío diferido de un registro y sus desenlaces.}
+\label{fig:sec-envio}
+\end{figure}
+
+La Figura~\ref{fig:sec-colab-grupo} muestra la creación del grupo: cada colaborador se une escaneando el código QR del líder, que le envía el estado del grupo y le asigna su rol.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/sec-colaborativo-1-crear-grupo-unirse.png}
+\caption{Diagrama de secuencia de la creación del grupo colaborativo, la incorporación por código QR y la asignación de roles.}
+\label{fig:sec-colab-grupo}
+\end{figure}
+
+La Figura~\ref{fig:sec-colab-paralelo} muestra el trabajo en paralelo sobre un mismo árbol, en el que cada teléfono modifica solo los campos autorizados para su rol.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/sec-colaborativo-2-trabajo-paralelo.png}
+\caption{Diagrama de secuencia del trabajo en paralelo de la brigada sobre un mismo árbol.}
+\label{fig:sec-colab-paralelo}
+\end{figure}
+
+La Figura~\ref{fig:sec-colab-corte} muestra la pérdida de conexión de un colaborador y su reincorporación con la información conservada en el teléfono.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/sec-colaborativo-3-perdida-conexion.png}
+\caption{Diagrama de secuencia de la pérdida y recuperación de la conexión de un colaborador.}
+\label{fig:sec-colab-corte}
+\end{figure}
+
+La Figura~\ref{fig:sec-colab-guardado} muestra el cierre de cada árbol: el líder guarda los aportes de todos como registro pendiente de envío y pasa al siguiente.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/sec-colaborativo-4-guardar-siguiente-arbol.png}
+\caption{Diagrama de secuencia del guardado del árbol por el líder y el paso al siguiente árbol.}
+\label{fig:sec-colab-guardado}
+\end{figure}
+
+La Figura~\ref{fig:sec-reporte-formulario} muestra cómo el ciudadano llega al árbol, por código QR o desde el mapa, y llena el formulario de reporte.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/sec-reporte-ciudadano-1-llegar-arbol-formulario.png}
+\caption{Diagrama de secuencia del acceso al árbol y el llenado del formulario de reporte ciudadano.}
+\label{fig:sec-reporte-formulario}
+\end{figure}
+
+La Figura~\ref{fig:sec-reporte-comprobaciones} muestra las comprobaciones previas al envío: formulario, conexión a Internet y límites antispam.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/sec-reporte-ciudadano-2-comprobaciones-previas.png}
+\caption{Diagrama de secuencia de las comprobaciones previas al envío del reporte ciudadano.}
+\label{fig:sec-reporte-comprobaciones}
+\end{figure}
+
+La Figura~\ref{fig:sec-reporte} muestra el envío del reporte a la plataforma, que lo valida, lo guarda y notifica a los administradores del cantón.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/sec-reporte-ciudadano-3-envio-respuesta.png}
+\caption{Diagrama de secuencia del envío del reporte ciudadano y la respuesta de la plataforma.}
+\label{fig:sec-reporte}
+\end{figure}
+
+\subsection{Desarrollo del núcleo móvil y capa transaccional local}
+\label{sec:res_nucleo}
+
+El entregable de esta actividad es el código fuente del núcleo móvil, desarrollado con React Native, Expo y TypeScript sobre SQLite y Drizzle ORM. La Tabla~\ref{tab:nucleo_oe1} relaciona cada mecanismo con sus archivos, diagramas y listados; los listados son extractos y las omisiones se indican con comentarios.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{3.2cm}L{5.4cm}L{2.9cm}L{2.8cm}@{}}
+\caption{Mecanismos del núcleo móvil y evidencias asociadas}
+\label{tab:nucleo_oe1}\\
+\toprule
+Mecanismo & Archivos principales & Figuras & Listados\\
+\midrule
+\endfirsthead
+\toprule
+Mecanismo & Archivos principales & Figuras & Listados\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Persistencia local & \path{src/db/schema/local_drafts.ts}, \path{localTreeService.ts} & \ref{fig:dominio-arbol}, \ref{fig:sec-registro} & \ref{lst:arbol_local}, \ref{lst:guardado_local}\\
+\addlinespace
+Sincronización descendente & \path{src/sync/SyncableRepository.ts}, \path{src/sync/SyncCoordinator.ts} & \ref{fig:paquetes} & \ref{lst:syncable_repository}, \ref{lst:sync_coordinator}\\
+\addlinespace
+Sincronización ascendente y reintentos & \path{src/services/SyncManager.ts}, \path{src/utils/classifySyncError.ts}, \path{src/services/treeSyncRetryService.ts} & \ref{fig:sec-sync-inicio}, \ref{fig:sec-envio} & \ref{lst:sync_manager}, \ref{lst:sync_retry}\\
+\addlinespace
+Contexto multi-tenant & \path{src/modules/auth/data/authService.ts} & \ref{fig:despliegue-nodos} & \ref{lst:tenant_jwt}\\
+\addlinespace
+Reporte ciudadano & \path{src/modules/citizenReport/domain/reportRules.ts} & \ref{fig:dominio-reporte}, \ref{fig:sec-reporte-comprobaciones} & \ref{lst:citizen_report_rules}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Persistencia local de la información}
+
+La persistencia local conserva los registros en el dispositivo antes de transferirlos. La tabla \path{tb_arbol_local} incorpora un UUID generado en el móvil, el tenant, el estado de sincronización y los datos de reintento (Listado~\ref{lst:arbol_local}), e implementa el registro local de la Figura~\ref{fig:dominio-arbol}.
+
+\begin{lstlisting}[style=arbolecCode,caption={Esquema de la tabla de borradores locales},label={lst:arbol_local}]
+export const tb_arbol_local = sqliteTable("tb_arbol_local", {
+  idInterno: integer("idInterno").primaryKey({ autoIncrement: true }),
+  id_a: text("id_a").notNull(),                 // UUID generado en el móvil (clave de idempotencia)
+  codigo: text("codigo").notNull(),
+  colectorRegistro: text("colectorRegistro").notNull(),
+  idEspecie: integer("idEspecie").notNull(),
+  idSitio: integer("idSitio").notNull(),
+  comentario: text("comentario"),
+  foto: text("foto"),
+  fechaRegistro: text("fechaRegistro").default(sql`(datetime('now', 'localtime'))`),
+  vivo: integer("vivo", { mode: 'boolean' }).default(true),
+  estadoRegistro: text("estadoRegistro").default("no_verificado"),
+  sincronizado: integer("sincronizado", { mode: 'boolean' }).default(false),
+  fechaSincronizacion: text("fechaSincronizacion"),
+  totalSincronizaciones: integer("totalSincronizaciones").default(0),
+  googleCode: text("googleCode"),
+  googleCodeSuffix: text("googleCodeSuffix"),
+  codigoFinal: text("codigoFinal"),
+  tenantId: integer("tenantId"),
+  remoteTreeId: text("remoteTreeId"),
+  syncStatus: text("syncStatus").default("pending_full"),
+  syncedPhotoUris: text("syncedPhotoUris"),
+  principalPhotoUri: text("principalPhotoUri"),
+  retryCount: integer("retryCount").default(0),
+  lastSyncError: text("lastSyncError"),
+  nextRetryAt: integer("nextRetryAt"),
+  exportedAt: text("exportedAt"),
+  eventId: integer("eventId"),
+  // …
+}, (table) => [
+  index("idx_arbol_local_tenant_sync").on(table.tenantId, table.syncStatus),
+]);
+\end{lstlisting}
+
+El guardado de un árbol requiere un tenant activo. La función \path{saveLocalTreeWithSyncStatus} valida este contexto antes de iniciar una transacción SQLite en la que se insertan el sitio, el árbol y sus características e inconvenientes (Listado~\ref{lst:guardado_local}); corresponde al registro sin conexión de la Figura~\ref{fig:sec-registro}.
+
+\begin{lstlisting}[style=arbolecCode,caption={Guardado local de un árbol con tenant obligatorio},label={lst:guardado_local}]
+export class MissingActiveTenantError extends Error {
+  constructor() {
+    super('No hay un tenant activo. Selecciona o activa un tenant antes de registrar.');
+    this.name = 'MissingActiveTenantError';
+  }
+}
+
+const saveLocalTreeWithSyncStatus = async (
+  form: RegisterTreeForm,
+  syncStatus: LocalTreeSyncStatus,
+  remoteTreeId?: string | null,
+  codePayload?: Partial<TreeCodePayload> | null,
+  options?: { fromCorrection?: boolean; adoptedForEdit?: boolean; forcedTreeId?: string },
+): Promise<number> => {
+  const resolvedCodes = resolveTreeCodes(form, codePayload);
+  const [persistedPhotoUris, tenantId, publicMode] = await Promise.all([
+    persistLocalPhotoUris(form.photoUris),
+    StorageService.getSelectedTenantId(),
+    StorageService.getPublicMode(),
+  ]);
+  if (typeof tenantId !== 'number' || !Number.isFinite(tenantId) || tenantId <= 0) {
+    throw new MissingActiveTenantError();
+  }
+  const sessionEventId = publicMode ? await StorageService.getEventId() : null;
+  const newTreeId = await getDb().transaction(async (tx) => {
+    const treeUUID = options?.forcedTreeId ?? generateUUID();
+    const mappedFeatures = mapFormToFeatures(form);
+    const mappedInconveniences = mapFormToInconveniences(form);
+    const [site] = await tx.insert(tb_sitio_local).values({
+      idArbol: treeUUID, nombre: form.sitio, acronimoSitio: 'GPS',
+      idTipoZona: form.ejeVerdeId ?? null, idTipoSitio: form.emplazamientoId ?? null, habilitado: true,
+    }).returning({ id: tb_sitio_local.id_s });
+    const [newTree] = await tx.insert(tb_arbol_local).values({
+      id_a: treeUUID,
+      // … resto de columnas del formulario, tenantId, syncStatus, eventId
+    }).returning({ id: tb_arbol_local.idInterno });
+    // … inserción de tb_caracteristica_local y tb_inconveniente_local
+    return newTree.id;
+  });
+  return newTreeId;
+};
+\end{lstlisting}
+
+\subsubsection{Sincronización descendente: plataforma hacia el dispositivo}
+
+La sincronización descendente actualiza en el dispositivo los catálogos y registros de la plataforma. La clase \path{SyncableRepository} define un contrato común cuyo método \path{sync} compara las versiones remota y local y decide entre descarga incremental o completa (Listado~\ref{lst:syncable_repository}).
+
+\begin{lstlisting}[style=arbolecCode,caption={Contrato de repositorio sincronizable},label={lst:syncable_repository}]
+export abstract class SyncableRepository<TRemote, TLocal> {
+  abstract readonly resourceName: string
+  abstract readonly remoteEndpoint: string
+
+  protected abstract fetchRemote(since?: string, options?: SyncRepositoryOptions): Promise<TRemote[]>
+  protected abstract upsertAll(records: TRemote[], options?: SyncRepositoryOptions): Promise<void>
+
+  async getVersionKey(): Promise<string> {
+    return this.resourceName
+  }
+
+  async sync(
+    remoteVersion: ResourceVersion,
+    localVersion?: ResourceVersion | null,
+    options: SyncRepositoryOptions = {},
+  ): Promise<SyncResult> {
+    const resolvedLocalVersion =
+      localVersion === undefined
+        ? await LocalVersionStore.get(await this.getVersionKey())
+        : localVersion
+    const isStale = !resolvedLocalVersion || resolvedLocalVersion.version !== remoteVersion.version
+    if (!isStale) {
+      return { resource: this.resourceName, synced: 0, skipped: true }
+    }
+    try {
+      const since = resolvedLocalVersion?.updatedAt
+      const isFullSync = !since
+      const records = await this.fetchRemote(since, { ...options, isFullSync })
+      await this.upsertAll(records, { ...options, isFullSync })
+      SyncEventBus.emit('sync:item-done', { resource: this.resourceName, count: records.length })
+      return { resource: this.resourceName, synced: records.length, skipped: false }
+    } catch (err: any) {
+      SyncEventBus.emit('sync:error', { resource: this.resourceName, error: err.message ?? 'Unknown error' })
+      return { resource: this.resourceName, synced: 0, skipped: false, error: err.message }
+    }
+  }
+}
+\end{lstlisting}
+
+El coordinador \path{SyncCoordinator} respeta el orden que exigen las claves foráneas entre catálogos, descarga solo los recursos cuya versión cambió y omite los recursos dependientes cuando falla un prerrequisito. Además, usa una cola y un bloqueo del contexto del tenant para detener la operación si el municipio activo cambia durante la espera (Listado~\ref{lst:sync_coordinator}).
+
+\begin{lstlisting}[style=arbolecCode,caption={Orquestación de la sincronización descendente},label={lst:sync_coordinator}]
+const RESOURCE_DEPENDENCIES: Record<string, string[]> = {
+  species:        ['families'],
+  pseudonyms:     ['species'],
+  site_tenants:   ['sites', 'zone_types', 'site_types'],
+  site_sections:  ['site_tenants'],
+  category_types: ['categories'],
+  trees:          ['species', 'sites', 'site_tenants', 'site_sections'],
+}
+
+export const SyncCoordinator = {
+  sync(scope?: string[], options: SyncCoordinatorOptions = {}): Promise<SyncResult[]> {
+    const requestedRevision = getTenantContextRevision()
+    const requestedWhileChanging = isTenantChangeActive()
+    return enqueueSync(async () => {
+      if (requestedWhileChanging || requestedRevision !== getTenantContextRevision()) {
+        throw new TenantContextBusyError('El tenant cambió mientras la sincronización esperaba.')
+      }
+      const releaseContext = tryAcquireTenantDataAccess()
+      if (!releaseContext) throw new TenantContextBusyError()
+      try {
+        return await runSync(scope, options)
+      } finally {
+        releaseContext()
+      }
+    })
+  },
+}
+
+async function runSync(scope?: string[], options: SyncCoordinatorOptions = {}): Promise<SyncResult[]> {
+  // … comprobación de red y descarga del manifiesto (GET /sync/manifest)
+  const localVersions = await LocalVersionStore.getAll()
+  const targets: SyncTarget[] = []
+  for (const repo of repositories) {
+    if (scope && !scope.includes(repo.resourceName)) continue
+    const remote = manifest.resources[repo.resourceName]
+    if (!remote) continue
+    const versionKey = await repo.getVersionKey()
+    const local = localVersions[versionKey] ?? null
+    if (!local || local.version !== remote.version) {
+      targets.push({ repo, versionKey, remote, local })
+    }
+  }
+  // …
+  for (const target of targets) {
+    const deps = RESOURCE_DEPENDENCIES[target.repo.resourceName] ?? []
+    const failedDep = deps.map(dep => syncResults.find(r => r.resource === dep)).find(r => r?.error)
+    if (failedDep) {
+      syncResults.push({ resource: target.repo.resourceName, synced: 0, skipped: false,
+        error: `Prereq fallido: ${failedDep.resource} — ${failedDep.error}` })
+      continue
+    }
+    const result = await target.repo.sync(target.remote, target.local, { /* … */ })
+    syncResults.push(result)
+    // …
+  }
+  return syncResults
+}
+\end{lstlisting}
+
+\subsubsection{Sincronización ascendente: dispositivo hacia la plataforma}
+
+La sincronización ascendente transfiere los registros locales cuando hay conectividad. El método \path{syncPendingTrees} reserva la ejecución, bloquea el contexto territorial y comprueba que el tenant del JWT coincida con el seleccionado; la consulta \path{getPendingLocalTreeIdsByTenant} obtiene los pendientes respetando la fecha del siguiente reintento (Listado~\ref{lst:sync_manager} y Figura~\ref{fig:sec-sync-inicio}).
+
+\begin{lstlisting}[style=arbolecCode,caption={Gestor de envío de registros pendientes},label={lst:sync_manager}]
+class SyncManagerClass {
+  private _syncClaimed = false;
+  private _isSyncing = false;
+  // …
+
+  async syncPendingTrees(): Promise<number> {
+    if (this._syncClaimed) return 0;
+    const releaseContext = tryAcquireTenantDataAccess();
+    if (!releaseContext) {
+      this.emit({ type: 'syncInfo', info: 'tenantContextChanging' });
+      return 0;
+    }
+    this._syncClaimed = true;
+    try {
+      return await this.performPendingSync();
+    } finally {
+      this._syncClaimed = false;
+      releaseContext();
+    }
+  }
+
+  private async performPendingSync(): Promise<number> {
+    const isOnline = await hasInternetConnection();
+    if (!isOnline) return 0;
+    const tenantId = await getTenantIdFromToken();
+    if (!tenantId) { this.emit({ type: 'syncError', error: 'tenantRequired' }); return 0; }
+    const selectedTenantId = await StorageService.getSelectedTenantId();
+    if (selectedTenantId && selectedTenantId !== tenantId) {
+      this.emit({ type: 'syncInfo', info: 'tenantContextMismatch', activeTenantId: tenantId, selectedTenantId });
+      return 0;
+    }
+    const pendingIds = await getPendingLocalTreeIdsByTenant(tenantId);
+    // … por cada id: syncLocalTree(id) → recordSyncSuccess / recordSyncFailure
+  }
+}
+export const SyncManager = new SyncManagerClass();
+
+// localTreeService.ts
+export const getPendingLocalTreeIdsByTenant = async (tenantId: number): Promise<number[]> => {
+  const now = Date.now();
+  const rows = await getDb().select({ id: tb_arbol_local.idInterno })
+    .from(tb_arbol_local)
+    .where(and(
+      eq(tb_arbol_local.sincronizado, false),
+      eq(tb_arbol_local.tenantId, tenantId),
+      or(
+        isNull(tb_arbol_local.syncStatus),
+        eq(tb_arbol_local.syncStatus, 'pending_full'),
+        eq(tb_arbol_local.syncStatus, 'pending_photos'),
+        eq(tb_arbol_local.syncStatus, 'pending_update'),
+      ),
+      sql`CAST(COALESCE(${tb_arbol_local.nextRetryAt}, 0) AS INTEGER) <= ${now}`,
+    ))
+    .orderBy(
+      sql`CASE WHEN ${tb_arbol_local.syncStatus} = 'pending_full' THEN 0
+               WHEN ${tb_arbol_local.syncStatus} = 'pending_update' THEN 1 ELSE 2 END`,
+      tb_arbol_local.fechaRegistro,
+    );
+  return rows.map((row) => row.id);
+};
+\end{lstlisting}
+
+Los errores de transferencia se clasifican: los transitorios se reintentan con esperas de 1, 2, 4, 8 y 16 minutos, hasta cinco veces; los terminales se marcan para atención del usuario; y los de contexto territorial se registran sin tratarlos como conflictos (Listado~\ref{lst:sync_retry}). Esta clasificación produce los desenlaces de la Figura~\ref{fig:sec-envio}.
+
+\begin{lstlisting}[style=arbolecCode,caption={Clasificación de errores y política de reintentos},label={lst:sync_retry}]
+export type SyncErrorKind = 'transient' | 'terminal_conflict' | 'terminal_deleted' | 'terminal_tenant';
+
+export const classifySyncError = (error: unknown): ClassifiedSyncError => {
+  if (errorName(error) === 'CrossTenantTreeError') {
+    return { kind: 'terminal_tenant', autoRetry: false, status: 403, code: 'crossTenant', message: errorMessage(error, '…') };
+  }
+  if (errorName(error) === 'PendingPhotoUploadError') {
+    return { kind: 'transient', autoRetry: true, status: null, code: 'pendingPhotos', message: errorMessage(error, '…') };
+  }
+  if (isApiError(error)) {
+    const status = error.status ?? null;
+    const code = error.body?.error ?? null;
+    const message = error.body?.userMessage ?? errorMessage(error, 'Error al sincronizar el árbol.');
+    if (error.retryable) return { kind: 'transient', autoRetry: true, status, code, message };
+    if (status === 403) return { kind: 'terminal_tenant', autoRetry: false, status, code, message };
+    if (status === 409 && code === 'treeDeleted') return { kind: 'terminal_deleted', autoRetry: false, status, code, message };
+    return { kind: 'terminal_conflict', autoRetry: false, status, code, message };
+  }
+  return { kind: 'transient', autoRetry: true, status: null, code: null, message: errorMessage(error, '…') };
+};
+
+// treeSyncRetryService.ts
+export const MAX_AUTO_RETRIES = 5;
+const BACKOFF_BASE_MS = 60_000;
+const BACKOFF_MAX_MS = 16 * 60_000;
+export const RETRY_SENTINEL_NEXT_AT = 9_999_999_999_999;
+
+export const recordSyncFailure = async (idInterno: number, error: unknown): Promise<void> => {
+  const classified = classifySyncError(error);
+  const now = Date.now();
+  const lastSyncError = JSON.stringify({ status: classified.status, code: classified.code,
+    kind: classified.kind, message: classified.message, at: now });
+  if (classified.kind === 'terminal_tenant') {
+    await getDb().update(tb_arbol_local).set({ lastSyncError, nextRetryAt: now + BACKOFF_BASE_MS }).where(where(idInterno));
+    return;
+  }
+  if (!classified.autoRetry) {
+    await getDb().update(tb_arbol_local)
+      .set({ retryCount: MAX_AUTO_RETRIES, lastSyncError, nextRetryAt: RETRY_SENTINEL_NEXT_AT }).where(where(idInterno));
+    return;
+  }
+  const [row] = await getDb().select({ retryCount: tb_arbol_local.retryCount }).from(tb_arbol_local).where(where(idInterno));
+  const nextCount = Math.max(0, Number(row?.retryCount ?? 0)) + 1;
+  const exhausted = nextCount >= MAX_AUTO_RETRIES;
+  const delay = Math.min(BACKOFF_BASE_MS * 2 ** (nextCount - 1), BACKOFF_MAX_MS);
+  await getDb().update(tb_arbol_local)
+    .set({ retryCount: nextCount, lastSyncError, nextRetryAt: exhausted ? RETRY_SENTINEL_NEXT_AT : now + delay })
+    .where(where(idInterno));
+};
+\end{lstlisting}
+
+\subsubsection{Gestión del contexto multi-tenant}
+
+Cada operación se asocia con el municipio seleccionado. La función \path{activateTenant} solicita a la plataforma la activación del tenant y guarda el JWT recibido en el almacén seguro del dispositivo; \path{getTenantIdFromToken} obtiene después el identificador territorial desde el token (Listado~\ref{lst:tenant_jwt}). Este mecanismo sustenta las comprobaciones de contexto de la sincronización y la separación por cantón de la Figura~\ref{fig:despliegue-nodos}.
+
+\begin{lstlisting}[style=arbolecCode,caption={Activación del tenant y lectura desde el JWT},label={lst:tenant_jwt}]
+export const activateTenant = async (
+  tenantId: number,
+  options: { signal?: AbortSignal } = {},
+): Promise<{ token: string } | null> => {
+  try {
+    const token = await SecureStorage.getToken();
+    if (!token) return null;
+    const response = await fetch(API_CONFIG.AUTH.ACTIVATE_TENANT, {
+      signal: options.signal,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ tenantId }),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (data.token) {
+      await SecureStorage.setToken(data.token);
+      await StorageService.saveToken(data.token);
+      await StorageService.saveSelectedTenantId(tenantId);
+    }
+    return data;
+  } catch {
+    return null;
+  }
+};
+
+export const getTenantIdFromToken = async (): Promise<number | null> => {
+  try {
+    const token = await SecureStorage.getToken();
+    if (!token) return null;
+    const decoded = decodeJWT(token);
+    return decoded?.user?.tenantId ?? null;
+  } catch {
+    return null;
+  }
+};
+\end{lstlisting}
+
+La pantalla de configuración de la Figura~\ref{fig:capturas_tenant} exige activar un tenant antes de operar y permite prepararlo para el trabajo de campo, lo que descarga el mapa offline, los catálogos y los árboles de ese municipio.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=.47\textheight,width=.325\textwidth,keepaspectratio]{images/resultados/capturas/preparacion_campo.png}
+\caption{Activación y preparación del tenant para el trabajo de campo.}
+\label{fig:capturas_tenant}
+\end{figure}
+
+\subsubsection{Módulo de reporte ciudadano}
+
+El reporte ciudadano requiere conexión a Internet y se dirige a árboles ya publicados; no tiene persistencia offline ni envío diferido. Sus reglas son funciones independientes de la interfaz: de tres a cinco fotografías, hasta veinte problemas, transiciones de estado, acciones según el rol y un máximo de un reporte por árbol cada 24 horas y cinco por día (Listado~\ref{lst:citizen_report_rules}). Implementan los estados de la Figura~\ref{fig:dominio-reporte} y las comprobaciones de la Figura~\ref{fig:sec-reporte-comprobaciones}.
+
+\begin{lstlisting}[style=arbolecCode,caption={Reglas de negocio y validación del reporte ciudadano},label={lst:citizen_report_rules}]
+export type ReportEstado = 'pendiente' | 'asignado' | 'en_atencion' | 'resuelto' | 'descartado';
+
+export const REPORT_LIMITS = {
+  minPhotos: 3, maxPhotos: 5, maxPhotoBytes: 5 * 1024 * 1024,
+  maxProblems: 20, descripcion: 1000, minDescripcionSinProblemas: 10,
+  nombre: 100, contacto: 100,
+} as const;
+
+const STATUS_TRANSITIONS: Partial<Record<ReportEstado, StatusTarget[]>> = {
+  asignado: ['en_atencion', 'resuelto'],
+  en_atencion: ['resuelto'],
+};
+export const allowedStatusTargets = (estado: ReportEstado): StatusTarget[] => STATUS_TRANSITIONS[estado] ?? [];
+
+export const getReportActions = ({ estado, isAdmin, isAssignee }: { estado: ReportEstado; isAdmin: boolean; isAssignee: boolean }): ReportActions => {
+  const targets = allowedStatusTargets(estado);
+  const canManage = isAdmin || isAssignee;
+  const open = !isClosed(estado);
+  return {
+    canStart: canManage && targets.includes('en_atencion'),
+    canResolve: canManage && targets.includes('resuelto'),
+    canAssign: isAdmin && open,
+    isReassign: isAdmin && open && estado !== 'pendiente',
+    canDiscard: isAdmin && open,
+  };
+};
+
+export const validateCitizenForm = (input: CitizenFormInput): CitizenFormValidation => {
+  const errors: Partial<Record<CitizenFormField, string>> = {};
+  const descripcion = input.descripcion.trim();
+  if (input.problemIds.length === 0 && descripcion.length < REPORT_LIMITS.minDescripcionSinProblemas) {
+    errors.problemas = 'Marca al menos un problema o describe lo que observas (mínimo 10 caracteres).';
+  }
+  if (input.problemIds.length > REPORT_LIMITS.maxProblems) errors.problemas = `Puedes marcar hasta ${REPORT_LIMITS.maxProblems} problemas.`;
+  if (descripcion.length > REPORT_LIMITS.descripcion) errors.descripcion = `La descripción no debe superar los ${REPORT_LIMITS.descripcion} caracteres.`;
+  const contactError = validateContact(input.contacto);
+  if (contactError) errors.contacto = contactError;
+  if (input.photoCount < REPORT_LIMITS.minPhotos || input.photoCount > REPORT_LIMITS.maxPhotos) {
+    errors.fotos = `Adjunta entre ${REPORT_LIMITS.minPhotos} y ${REPORT_LIMITS.maxPhotos} fotos del problema.`;
+  }
+  const order: CitizenFormField[] = ['problemas', 'descripcion', 'fotos', 'nombre', 'contacto'];
+  const firstField = order.find((field) => errors[field]);
+  return { ok: !firstField, errors, firstError: firstField ? errors[firstField]! : null };
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const MAX_REPORTS_PER_DAY = 5;
+
+export const checkLocalEligibility = (history: SentReportEntry[], treeId: string, now = Date.now()) => {
+  const recent = history.filter((entry) => now - entry.createdAt < DAY_MS);
+  if (recent.some((entry) => entry.treeId === treeId)) return { ok: false, message: FRIENDLY_MESSAGES.treeCooldown.message };
+  if (recent.length >= MAX_REPORTS_PER_DAY) return { ok: false, message: FRIENDLY_MESSAGES.deviceRateLimitExceeded.message };
+  return { ok: true };
+};
+\end{lstlisting}
+
+\subsubsection{Interfaces del núcleo móvil}
+
+Las capturas corresponden al prototipo compilado. La Figura~\ref{fig:capturas_acceso} muestra la pantalla de carga, el inicio de sesión y el panel del investigador, cuyos valores son datos del cantón cargados en la aplicación y no resultados de la evaluación.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/inicio_app.png}\\[4pt]
+{\small (a) Pantalla de carga.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/inicio_sesion.png}\\[4pt]
+{\small (b) Inicio de sesión.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/dashboard_investigador.png}\\[4pt]
+{\small (c) Panel del investigador.}
+\end{minipage}
+\caption{Acceso a la aplicación y panel del investigador.}
+\label{fig:capturas_acceso}
+\end{figure}
+
+La Figura~\ref{fig:capturas_mapa} muestra el inventario en el mapa en vista 3D, satelital y con distintos estilos.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/mapa_3d.png}\\[4pt]
+{\small (a) Mapa 3D.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/mapa_satelital.png}\\[4pt]
+{\small (b) Vista satelital.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/estilos_mapa.png}\\[4pt]
+{\small (c) Estilos cartográficos.}
+\end{minipage}
+\caption{Visualización del inventario en el mapa.}
+\label{fig:capturas_mapa}
+\end{figure}
+
+La Figura~\ref{fig:capturas_fichas} muestra la lectura del código QR de un árbol y la consulta de su ficha, desde el código o desde el mapa.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/escaner_qr_arbol.png}\\[4pt]
+{\small (a) Escáner QR del árbol.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/ficha_desde_qr.png}\\[4pt]
+{\small (b) Ficha desde QR.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/ficha_desde_mapa.png}\\[4pt]
+{\small (c) Ficha desde el mapa.}
+\end{minipage}
+\caption{Lectura del código QR y consulta de la ficha del árbol.}
+\label{fig:capturas_fichas}
+\end{figure}
+
+La Figura~\ref{fig:capturas_registro} muestra los pasos de ubicación, información general y mediciones del registro guiado (RF04--RF06).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/registro_ubicacion.png}\\[4pt]
+{\small (a) Ubicación del árbol.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/registro_informacion_general.png}\\[4pt]
+{\small (b) Información general.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/registro_mediciones.png}\\[4pt]
+{\small (c) Mediciones del árbol.}
+\end{minipage}
+\caption{Pasos de ubicación, información general y mediciones del registro guiado.}
+\label{fig:capturas_registro}
+\end{figure}
+
+\subsection{Implementación de red colaborativa y generación del prototipo}
+\label{sec:res_colab}
+
+El entregable de esta actividad es el prototipo ejecutable (APK) habilitado para el inventario colaborativo en topología estrella.
+
+\subsubsection{Comunicación TCP/IP en topología estrella}
+
+La colaboración usa conexiones TCP sobre la red local del líder. En \path{src/modules/collab/CollabManager.ts}, los mensajes JSON se delimitan con una secuencia de terminación y se reconstruyen a partir de los fragmentos de cada socket, de modo que no se pierden aunque TCP los fragmente o agrupe. El líder reenvía los mensajes a los demás participantes y un latido periódico detecta a los inactivos (Listado~\ref{lst:collab_tcp}), lo que implementa los enlaces de la Figura~\ref{fig:despliegue-nodos} y el intercambio de la Figura~\ref{fig:sec-colab-paralelo}.
+
+\begin{lstlisting}[style=arbolecCode,caption={Transporte TCP y retransmisión de mensajes por el líder},label={lst:collab_tcp}]
+const DELIMITER = '###EOM###';
+const RELAYED_TYPES = new Set<CollabMessage['type']>([
+  'STATE_UPDATE', 'OBS_SYNC', 'QUEUE_PUSH', 'QUEUE_UPDATE',
+  'QUEUE_SECTION_DONE', 'QUEUE_EDIT_START', 'QUEUE_EDIT_END',
+]);
+const DEFAULT_MAX_BUFFER_CHARS = 64 * 1024 * 1024;
+const HEARTBEAT_MS = 10000;
+const PEER_TIMEOUT_MS = 25000;
+
+socket.on('data', (data: any) => {
+  this.clientLastSeen.set(clientId, Date.now());
+  const buffer = (this.buffers.get(clientId) || '') + data.toString();
+  const messages = buffer.split(DELIMITER);
+  const rest = messages.pop() || '';
+  if (rest.length > this.maxBufferChars) {
+    this.cleanupClient(clientId, true);
+    return;
+  }
+  this.buffers.set(clientId, rest);
+  messages.forEach(rawMsg => {
+    if (!rawMsg.trim()) return;
+    try { this.handleIncomingMessage(JSON.parse(rawMsg), clientId); }
+    catch (e) { console.warn('[Collab] Error parsing master chunk:', e); }
+  });
+});
+
+private handleIncomingMessage(msg: CollabMessage, clientId?: string) {
+  if (!msg || typeof msg.type !== 'string') return;
+  if (clientId) this.clientLastSeen.set(clientId, Date.now());
+  if (msg.type === 'HEARTBEAT') return;
+  if (this.role === 'master' && clientId && RELAYED_TYPES.has(msg.type)) {
+    this.broadcast(msg, clientId);
+  }
+  this.onMessageReceived?.(msg);
+}
+
+private broadcast(msg: CollabMessage, excludeClientId?: string) {
+  const data = JSON.stringify(msg) + DELIMITER;
+  Array.from(this.clients.entries()).forEach(([id, socket]) => {
+    if (id !== excludeClientId) {
+      try { socket.write(data); }
+      catch { this.cleanupClient(id, true); }
+    }
+  });
+}
+\end{lstlisting}
+
+\subsubsection{Edición del formulario por roles}
+\label{sec:res_roles}
+
+En \path{src/modules/collab/collabSession.ts}, la función \path{buildOutgoing} envía solo los campos autorizados para el rol del emisor; los cambios se agrupan cada 400~ms y se descartan los envíos idénticos. El receptor vuelve a comprobar los campos permitidos y el identificador de ronda del árbol, y descarta los mensajes de rondas anteriores que llegan tarde tras una reconexión (Listado~\ref{lst:collab_roles}). Así, dos teléfonos nunca escriben el mismo campo y solo el líder guarda el árbol consolidado: los conflictos de RNF13 se evitan en lugar de resolverse con una política de última escritura (LWW). El mecanismo corresponde a la Figura~\ref{fig:dominio-sesion} y a las Figuras~\ref{fig:sec-colab-paralelo} y~\ref{fig:sec-colab-corte}.
+
+\begin{lstlisting}[style=arbolecCode,caption={Sincronización del formulario por secciones y roles},label={lst:collab_roles}]
+export const SYNC_DEBOUNCE_MS = 400;
+
+const buildOutgoing = (form: RegisterTreeForm): PendingSend | null => {
+  const s = store();
+  if (s.networkRole === 'none' || !s.sessionActive) return null;
+  const fields = getAllowedFields(s.roleLocks, s.myName, s.specializedRole);
+  if (fields.length === 0) return null;
+  if (s.pipelineMode && !s.activeQueueId) return null;
+  return {
+    delta: pickFields(form, fields),
+    queueId: s.pipelineMode ? s.activeQueueId : null,
+    pipeline: s.pipelineMode,
+    roundId,
+  };
+};
+
+const onLocalFormChange = (form: RegisterTreeForm, previous?: RegisterTreeForm) => {
+  if (applyingRemote > 0) return;
+  const next = buildOutgoing(form);
+  if (!next) return;
+  if (pending && (pending.queueId !== next.queueId || pending.roundId !== next.roundId)) {
+    void flushPendingSync();
+  }
+  pending = next;
+  if (sendTimer) clearTimeout(sendTimer);
+  sendTimer = setTimeout(() => { void flushPendingSync(); }, SYNC_DEBOUNCE_MS);
+};
+
+const sendJob = async (job: PendingSend) => {
+  const current = store();
+  const outgoing: Record<string, any> = { ...job.delta };
+  const key = `${job.queueId ?? ''}|${JSON.stringify(outgoing)}`;
+  if (key === lastSentKey) return;
+  if (current.networkRole === 'worker' && !current.isConnected) return;
+  lastSentKey = key;
+  const meta = { senderSpecializedRole: current.specializedRole, senderName: current.myName, version: current.stateVersion };
+  if (job.pipeline) {
+    CollabManager.sendMessage({ type: 'QUEUE_UPDATE', data: { queueId: job.queueId, formDelta: outgoing }, ...meta });
+  } else {
+    CollabManager.sendMessage({ type: 'STATE_UPDATE', data: outgoing, ...meta, roundId: job.roundId || undefined });
+  }
+};
+
+const handleStateUpdate = async (msg: CollabMessage) => {
+  if (!msg.data || typeof msg.data !== 'object') return;
+  if (roundId && msg.roundId && msg.roundId !== roundId) return;
+  const fields = allowedFieldsFor(msg);
+  if (fields.length === 0) return;
+  const delta = pickFields(msg.data, fields);
+  applyRemoteChange(() => applyDeltaToForm(delta));
+};
+\end{lstlisting}
+
+\subsubsection{Interfaces del inventario colaborativo}
+
+La Figura~\ref{fig:capturas_colaboracion} muestra la elección del papel de líder o colaborador, la unión a una sesión y el escaneo del código QR de la sesión, distinto del código QR que identifica a un árbol.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/crear_sesion_colaborativa.png}\\[4pt]
+{\small (a) Elección de líder o colaborador.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/unirse_sesion_colaborativa.png}\\[4pt]
+{\small (b) Unión a la sesión.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.325\textwidth}\centering
+\includegraphics[height=.47\textheight,width=\linewidth,keepaspectratio]{images/resultados/capturas/escaner_qr_sesion.png}\\[4pt]
+{\small (c) QR de la sesión.}
+\end{minipage}
+\caption{Interfaces de creación y unión al inventario colaborativo.}
+\label{fig:capturas_colaboracion}
+\end{figure}
+
+\subsubsection{Generación del prototipo y estado de verificación}
+
+El prototipo se genera como APK para Android (arm64-v8a) mediante EAS Build, con el paquete \path{ec.arbolec.app} y la versión 1.0.0; las correcciones posteriores se distribuyen como actualizaciones OTA mediante EAS Update.
+
+El repositorio incluye pruebas automatizadas que ejecutan los módulos reales con una base SQLite en memoria y un backend simulado. Cubren la sincronización descendente y ascendente, los campos obligatorios, la guardia de coordenadas duplicadas, el contrato con la plataforma, la sesión y la cola colaborativas (con una simulación de reloj virtual y semillas reproducibles), el reporte ciudadano y las dependencias parcheadas. En noviembre de 2026, \texttt{npm test} superó 404 pruebas (34 de seguridad y 370 funcionales) y la comprobación de tipos de TypeScript. La Tabla~\ref{tab:productos_oe1} resume la evidencia de cada producto del OE1 y lo que de él verificó la evaluación del OE2.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{3cm}L{5.8cm}L{5.5cm}@{}}
+\caption{Productos del OE1, evidencia disponible y verificación en la evaluación del OE2}
+\label{tab:productos_oe1}\\
+\toprule
+Producto & Evidencia en el código y las pruebas & Verificación en la evaluación del OE2\\
+\midrule
+\endfirsthead
+\toprule
+Producto & Evidencia en el código y las pruebas & Verificación en la evaluación del OE2\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Requisitos y diseño & Requisitos funcionales y no funcionales, casos de uso y modelo de dominio. & Base del diccionario de datos de 48 campos.\\
+\addlinespace
+Arquitectura & Diagramas de paquetes, despliegue y secuencias de los procesos principales. & Líder y colaboradores en estrella, en las condiciones A, B y S10--S180.\\
+\addlinespace
+Persistencia y sincronización & Esquema SQLite, guardado, descarga, envío y reintentos; pruebas automatizadas de sincronización y del contrato con la plataforma. & Todos los registros de A y B llegaron al servidor sin diferencias con la copia local, pese a los fallos inyectados.\\
+\addlinespace
+Inventario colaborativo & Transporte TCP y edición por roles; pruebas automatizadas de sesión y cola con desconexiones simuladas. & Recuperación completa con cortes de hasta 60~s; pérdida de lo escrito sin conexión con cortes de 90~s o más.\\
+\addlinespace
+Reporte ciudadano & Casos de uso, secuencia, reglas de validación y antispam; pruebas automatizadas de reglas. & No forma parte de la evaluación.\\
+\addlinespace
+Interfaces móviles & Capturas de las pantallas de acceso, consulta, registro y colaboración; guía de uso (\refanexo{guia}) y validación de usabilidad (Sección~\ref{sec:res_usabilidad}). & Se verifican en la prueba con dispositivos reales.\\
+\end{longtable}
+\endgroup
+
+\subsubsection{Validación de usabilidad}
+\label{sec:res_usabilidad}
+
+El informe de resultados (\refanexo{informe-usabilidad}) consolida las 12 respuestas válidas al cuestionario, registradas entre el 16 y el 22 de noviembre de 2026, después de los tres ciclos de pruebas de campo. La Tabla~\ref{tab:usabilidad} contrasta cada métrica con el criterio de acreditación del plan.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{5.6cm}>{\centering\arraybackslash}p{2.3cm}>{\centering\arraybackslash}p{3.9cm}>{\centering\arraybackslash}p{2.2cm}@{}}
+\caption{Resultados de la validación de usabilidad frente a los criterios de acreditación}
+\label{tab:usabilidad}\\
+\toprule
+Métrica & Criterio & Resultado & Valoración\\
+\midrule
+\endfirsthead
+\toprule
+Métrica & Criterio & Resultado & Valoración\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Puntaje SUS medio & $\geq 68$ & 75,63 (nivel «Bueno») & Cumple\\
+\addlinespace
+Módulo de registro de árboles & $\geq 3{,}5$ / 5 & 4,28 & Cumple\\
+\addlinespace
+Módulo de edición de datos & $\geq 3{,}5$ / 5 & 4,03 & Cumple\\
+\addlinespace
+Módulo de consulta mediante código QR & $\geq 3{,}5$ / 5 & 4,28 & Cumple\\
+\addlinespace
+Satisfacción general & $\geq 3{,}5$ / 5 & 4,75 & Cumple\\
+\addlinespace
+Recomendación (respuestas 4 o 5) & $\geq 70$\,\% & 100\,\% (12/12) & Cumple\\
+\end{longtable}
+\endgroup
+
+La aplicación cumple los cuatro criterios del plan, por lo que el informe la considera acreditada en usabilidad. La valoración más baja correspondió a la modificación de un árbol existente (ítem B1: 3,83 sobre 5), y en la escala SUS el ítem sobre la necesidad de ayuda técnica promedió 2,75 sobre 5, lo que indica que algunos participantes requirieron asistencia inicial. En los comentarios abiertos, los participantes señalaron tres aspectos por mejorar: fallos o pérdida de registros temporales al recuperar la conexión a Internet después de trabajar sin cobertura, lentitud al cargar la base completa de árboles (más de 6\,000 registros) y un consumo elevado de datos móviles. El informe los traduce en cinco mejoras priorizadas, encabezadas por la sincronización sin conexión.
+
+\section{Objetivo Específico 2: Analizar el impacto de la arquitectura propuesta sobre la calidad de los datos mediante indicadores de completitud, consistencia, exactitud, trazabilidad y duplicidad}
+\label{sec:res_oe2}
+
+Esta sección presenta los resultados de las tres actividades del segundo objetivo específico, cuyos entregables son el plan de pruebas con la matriz de indicadores, el conjunto de datos de transacciones de prueba y el reporte técnico de evaluación de la arquitectura y de la integridad de los datos.
+
+\subsection{Definición de métricas y plan de evaluación de calidad}
+\label{sec:res_metricas}
+
+El entregable de esta actividad es el plan de pruebas de integración con la matriz de indicadores de calidad de datos. El plan define el diccionario de 48 campos, las condiciones A y B, el análisis de sensibilidad, los fallos del servidor y la ablación de la idempotencia (Tabla~\ref{tab:escenarios}). La matriz operacionaliza los cinco indicadores con su regla de aplicación y su meta (Tabla~\ref{tab:metas}). Para el entorno simulado, ambos se implementaron en el script \path{scripts/evaluation/oe2-experiment.cjs} del repositorio de la aplicación, que calcula cada indicador con su numerador y su denominador; para la prueba con dispositivos reales se prepararon la bitácora de campo, la referencia forestal independiente y la lista de registros esperados.
+
+\subsection{Ejecución de pruebas de campo y recolección de muestras}
+\label{sec:res_campo}
+
+El entregable de esta actividad es el conjunto de datos de transacciones de prueba de los dos entornos, con su bitácora.
+
+\subsubsection{Escenarios simulados}
+
+La ejecución simulada produjo la bitácora de cada árbol (\path{arboles.csv}) y el registro de indicadores (\path{resultados.json}), generados sobre la revisión \path{5b10da7} en 207~segundos. Se ejecutaron 1\,080 árboles simulados en 180 sesiones. La Tabla~\ref{tab:ejecucion} resume lo ocurrido durante la captura y la sincronización en cada condición.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{1.7cm}>{\centering\arraybackslash}p{1.3cm}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{1.8cm}>{\centering\arraybackslash}p{1.4cm}@{}}
+\caption{Ejecución de la captura y la sincronización por condición}
+\label{tab:ejecucion}\\
+\toprule
+\textbf{Condición} & \textbf{Árboles} & \textbf{Campos escritos sin red} & \textbf{Reconexiones automáticas} & \textbf{Reuniones manuales} & \textbf{Espera del líder (s)} & \textbf{Borradores} & \textbf{Intentos de envío}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Condición} & \textbf{Árboles} & \textbf{Campos escritos sin red} & \textbf{Reconexiones automáticas} & \textbf{Reuniones manuales} & \textbf{Espera del líder (s)} & \textbf{Borradores} & \textbf{Intentos de envío}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+A & 240 & 0 & 0 & 0 & 5,0 & 0 & 339\\
+\addlinespace
+B (30 s) & 240 & 1\,703 & 240 & 0 & 5,7 & 0 & 339\\
+\addlinespace
+10 s & 120 & 253 & 120 & 0 & 5,1 & 0 & 166\\
+\addlinespace
+60 s & 120 & 1\,372 & 120 & 0 & 14,2 & 0 & 166\\
+\addlinespace
+90 s & 120 & 1\,706 & 120 & 120 & 119,7 & 119 & 3\\
+\addlinespace
+120 s & 120 & 1\,796 & 118 & 119 & 120,0 & 119 & 3\\
+\addlinespace
+180 s & 120 & 1\,796 & 51 & 53 & 120,0 & 119 & 3\\
+\end{longtable}
+\endgroup
+
+En la condición B cada árbol tuvo un corte. En total, los colaboradores escribieron 1\,703 campos sin conexión, en 240 de los 240 árboles. El colaborador se reconectó solo en todos los casos, y el líder esperó en promedio 5,7~segundos tras el aviso de fin, frente a 5,0 en la condición A. En la sincronización, los fallos inyectados obligaron a 99 reintentos en cada condición principal (339 intentos para 240 árboles), y todos los registros se enviaron dentro del límite de cinco intentos.
+
+\subsubsection{Prueba con dispositivos reales}
+\label{sec:res_real}
+
+% PENDIENTE: completar con los datos de la prueba con dispositivos reales (bitácora de campo y exportaciones).
+La Tabla~\ref{tab:ejecucion_real} resume la ejecución de la prueba con dispositivos reales.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{6.2cm}L{8.1cm}@{}}
+\caption{Ejecución de la prueba con dispositivos reales}
+\label{tab:ejecucion_real}\\
+\toprule
+\textbf{Dato} & \textbf{Valor}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Dato} & \textbf{Valor}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Fechas y lugar & Pendiente.\\
+\addlinespace
+Teléfonos (modelo y versión de Android) & Pendiente.\\
+\addlinespace
+Árboles registrados por condición y configuración & Pendiente.\\
+\addlinespace
+Cortes aplicados en la condición B & Pendiente.\\
+\addlinespace
+Registros en el teléfono del líder & Pendiente.\\
+\addlinespace
+Registros recibidos por el servidor & Pendiente.\\
+\addlinespace
+Árboles con referencia GNSS válida & Pendiente.\\
+\addlinespace
+Incidencias & Pendiente.\\
+\end{longtable}
+\endgroup
+
+\subsection{Análisis de impacto y elaboración del informe}
+\label{sec:res_impacto}
+
+El entregable de esta actividad es el reporte técnico de evaluación de la arquitectura y de la integridad de los datos, con los indicadores de los dos entornos.
+
+\subsubsection{Indicadores en el entorno simulado}
+
+La Tabla~\ref{tab:indicadores_ab} presenta los indicadores de las condiciones A y B con sus numeradores y denominadores.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{4.1cm}L{1.9cm}>{\centering\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{2.8cm}L{2.4cm}@{}}
+\caption{Indicadores de calidad de datos en las condiciones A y B}
+\label{tab:indicadores_ab}\\
+\toprule
+\textbf{Indicador} & \textbf{Meta} & \textbf{A} & \textbf{B} & \textbf{Valoración}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Indicador} & \textbf{Meta} & \textbf{A} & \textbf{B} & \textbf{Valoración}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Completitud de obligatorios & 100\,\% & 100\,\% (9\,360/9\,360) & 100\,\% (9\,360/9\,360) & Cumple en A y B.\\
+\addlinespace
+Completitud de opcionales & $\geq 95$\,\% & 100\,\% (1\,920/1\,920) & 100\,\% (1\,920/1\,920) & Cumple en A y B.\\
+\addlinespace
+Contradicciones lógicas & 0\,\% & 0\,\% (0/240) & 0\,\% (0/240) & Cumple en A y B.\\
+\addlinespace
+Coincidencia local--servidor & 100\,\% & 100\,\% (11\,280/11\,280) & 100\,\% (11\,280/11\,280) & Cumple en A y B.\\
+\addlinespace
+Error geodésico introducido (RMSE) & 0~m & 0~m (240 pares) & 0~m (240 pares) & Cumple en A y B.\\
+\addlinespace
+Fidelidad de atributos & 100\,\% & 100\,\% (11\,280/11\,280) & 100\,\% (11\,280/11\,280) & Cumple en A y B.\\
+\addlinespace
+Trazabilidad técnica & 100\,\% & 100\,\% (240/240) & 100\,\% (240/240) & Cumple en A y B.\\
+\addlinespace
+Duplicidad & 0\,\% & 0\,\% (0/240) & 0\,\% (0/240) & Cumple en A y B.\\
+\end{longtable}
+\endgroup
+
+Las dos condiciones obtienen valores idénticos y cumplen todas las metas, tanto en C3 como en C2. Cada árbol llegó al servidor una sola vez, con los 39 campos obligatorios y los 8 opcionales que se esperaban, sin contradicciones y con el último valor que escribió cada responsable, incluidas las correcciones. La coordenada almacenada coincide exactamente con la capturada por el líder.
+
+La Tabla~\ref{tab:sensibilidad} muestra el efecto de la duración del corte. Hasta 60~segundos los resultados no cambian. A partir de 90~segundos casi todos los árboles quedan como borrador en el teléfono del líder y no se envían al servidor.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{1.6cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{3.1cm}>{\centering\arraybackslash}p{2.9cm}>{\centering\arraybackslash}p{2.3cm}@{}}
+\caption{Sensibilidad de los indicadores a la duración del corte}
+\label{tab:sensibilidad}\\
+\toprule
+\textbf{Corte} & \textbf{Árboles} & \textbf{Borradores} & \textbf{Obligatorios en la base local} & \textbf{Obligatorios en el servidor} & \textbf{Trazabilidad}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Corte} & \textbf{Árboles} & \textbf{Borradores} & \textbf{Obligatorios en la base local} & \textbf{Obligatorios en el servidor} & \textbf{Trazabilidad}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+10 s & 120 & 0 & 100\,\% (4\,800/4\,800) & 100\,\% (4\,680/4\,680) & 100\,\% (120/120)\\
+\addlinespace
+B (30 s) & 240 & 0 & 100\,\% (9\,600/9\,600) & 100\,\% (9\,360/9\,360) & 100\,\% (240/240)\\
+\addlinespace
+60 s & 120 & 0 & 100\,\% (4\,800/4\,800) & 100\,\% (4\,680/4\,680) & 100\,\% (120/120)\\
+\addlinespace
+90 s & 120 & 119 & 73,25\,\% (3\,516/4\,800) & 0,83\,\% (39/4\,680) & 0,83\,\% (1/120)\\
+\addlinespace
+120 s & 120 & 119 & 73,00\,\% (3\,504/4\,800) & 0,83\,\% (39/4\,680) & 0,83\,\% (1/120)\\
+\addlinespace
+180 s & 120 & 119 & 73,00\,\% (3\,504/4\,800) & 0,83\,\% (39/4\,680) & 0,83\,\% (1/120)\\
+\end{longtable}
+\endgroup
+
+El umbral coincide con el tiempo de gracia de la sesión colaborativa (90~segundos). Superado ese tiempo, la aplicación cierra la sesión del colaborador y conserva su formulario, pero cuando el colaborador vuelve a unirse, el estado que envía el líder sobrescribe su sección y se pierde lo que escribió sin conexión. Este comportamiento se reprodujo de forma aislada con el script \path{scripts/evaluation/grace-rejoin-check.cjs}. Como faltan campos obligatorios, el líder agota la espera de 120~segundos y guarda el árbol como borrador: la base local conserva cerca del 73\,\% de los campos obligatorios y el servidor no recibe el registro. Aun así, no aparecen contradicciones ni duplicados, y el único árbol enviado en estos escenarios coincide con su copia local. Con cortes de 180~segundos, en la mayoría de los árboles el líder ya había guardado cuando volvió la red, por lo que la reconexión ocurrió en el árbol siguiente (Tabla~\ref{tab:ejecucion}).
+
+Por último, la ablación muestra el efecto de la clave de idempotencia. Con los mismos fallos del servidor, un servidor que ignora \path{clientRequestId} registra 267 árboles para los 240 enviados en cada condición principal: 27 copias excedentes (10,11\,\% de duplicidad). Además, en 26 árboles el registro local queda asociado a una copia distinta de la primera, y la trazabilidad baja al 89,17\,\% (214/240). Con la clave, la duplicidad es del 0\,\% y la trazabilidad del 100\,\%.
+
+\subsubsection{Indicadores con dispositivos reales}
+\label{sec:res_indicadores_real}
+
+% PENDIENTE: completar con los indicadores calculados a partir de la prueba con dispositivos reales.
+La Tabla~\ref{tab:indicadores_real} presenta los indicadores de la prueba con dispositivos reales, incluida la exactitud geográfica frente a la referencia GNSS.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{4.4cm}L{2.1cm}>{\centering\arraybackslash}p{2.5cm}>{\centering\arraybackslash}p{2.5cm}L{2.7cm}@{}}
+\caption{Indicadores de calidad de datos con dispositivos reales}
+\label{tab:indicadores_real}\\
+\toprule
+\textbf{Indicador} & \textbf{Meta} & \textbf{A} & \textbf{B} & \textbf{Valoración}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Indicador} & \textbf{Meta} & \textbf{A} & \textbf{B} & \textbf{Valoración}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Completitud de obligatorios & 100\,\% & Pendiente & Pendiente & Pendiente\\
+\addlinespace
+Completitud de opcionales & $\geq 95$\,\% & Pendiente & Pendiente & Pendiente\\
+\addlinespace
+Contradicciones lógicas & 0\,\% & Pendiente & Pendiente & Pendiente\\
+\addlinespace
+Coincidencia local--servidor & 100\,\% & Pendiente & Pendiente & Pendiente\\
+\addlinespace
+Exactitud geográfica \mbox{(RMSE)} & $\leq 10$~m & Pendiente & Pendiente & Pendiente\\
+\addlinespace
+Trazabilidad técnica & 100\,\% & Pendiente & Pendiente & Pendiente\\
+\addlinespace
+Duplicidad & 0\,\% & Pendiente & Pendiente & Pendiente\\
+\end{longtable}
+\endgroup

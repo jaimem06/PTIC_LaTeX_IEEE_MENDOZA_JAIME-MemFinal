@@ -1,0 +1,71 @@
+# =====================================================================
+#  .gitignore - Tesis ArbolEC (LaTeX)
+#  Se versiona el código fuente (main.tex, secciones/, referencias.bib,
+#  IEEEtran.bst, images/) y se excluye lo que se regenera al compilar.
+# =====================================================================
+
+# --- Archivos auxiliares de LaTeX / BibTeX / latexmk -----------------
+*.aux
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.loa
+*.loanx
+*.lol
+*.nav
+*.snm
+*.vrb
+*.synctex
+*.synctex.gz
+*.synctex(busy)
+*.xdv
+*.dvi
+*.idx
+*.ilg
+*.ind
+*.glo
+*.gls
+*.glg
+*.ist
+*.acn
+*.acr
+*.alg
+*.figlist
+*.makefile
+*.auxlock
+*-blx.bib
+_minted*/
+.texpadtmp/
+
+# --- PDF compilado ----------------------------------------------------
+# Se regenera con `latexmk -pdf main.tex`. Para respaldar una versión
+# entregada, súbela como Release de GitHub o quita esta línea.
+main.pdf
+
+# --- Anexos -------------------------------------------------------------
+# Los anexos se enlazan desde Drive; las copias locales en PDF no se suben
+# (uno de ellos contiene datos personales). Se conserva anexos/README.md.
+anexos/*.pdf
+
+# --- Configuración local del asistente y del editor ---------------------
+.claude/settings.local.json
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- Archivos temporales de Office (documentos abiertos) ---------------
+~$*
+
+# --- Sistema operativo -------------------------------------------------
+Thumbs.db
+Desktop.ini
+.DS_Store

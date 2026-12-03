@@ -1,0 +1,433 @@
+\section{Antecedentes}
+\label{sec:mt_antecedentes}
+
+\subsection{Evolución de la captura de datos del inventario forestal y urbano}
+
+El inventario forestal organiza información sobre la identificación, la ubicación, las dimensiones y el estado de los árboles. Tradicionalmente se registra en formularios físicos que se digitalizan después, una práctica que añade tiempo e introduce errores de transcripción \cite{iranzo_mifcsheet_2026}. La incorporación de herramientas digitales amplió las posibilidades de captura, almacenamiento y análisis de estos registros, aunque su adopción depende de los recursos disponibles, de las condiciones del entorno y de la preparación de los usuarios \cite{1_Sarango_Ordonez}.
+
+Una línea de digitalización llevó los sistemas de información geográfica (SIG) al campo. Aplicaciones como QField y ArcGIS Field Maps permiten registrar atributos y posiciones directamente en el dispositivo y exportarlos a formatos de intercambio \cite{15_Qfield_2024}, \cite{11_Georgieva_2025}. Paralelamente se desarrollaron aplicaciones de inventario para teléfonos inteligentes que estiman variables dasométricas, como el diámetro, con la cámara o los sensores del dispositivo; su desempeño depende del dispositivo, del procedimiento de medición y de las características del área evaluada \cite{5_Ahamed_2023}, \cite{12_Sandim_André_2023}. En el ámbito urbano, los inventarios georreferenciados de Roma y Arezzo muestran cómo esta información sustenta el diagnóstico y el seguimiento de los espacios verdes \cite{10_Rotella_Cimini_2026}, \cite{14_Chianucci_Francesco_2025}. Desarrollos recientes incorporan la operación sin conexión: la captura se conserva en el dispositivo y se sincroniza con un servidor cuando hay conectividad \cite{bhoye_intelligent_2026}. La Figura~\ref{fig:mt_evolucion} resume esta evolución y sitúa al TIC en ella.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=9mm and 3mm,
+  etapa/.style={draw, rounded corners=2pt, align=center, text width=2.55cm, minimum height=1.7cm, fill=black!4},
+  local/.style={etapa, fill=black!10},
+  tic/.style={draw, very thick, rounded corners=2pt, align=center, text width=3.4cm, minimum height=1.7cm, fill=black!20},
+  flecha/.style={-{Stealth[length=2mm]}, thick}]
+  \node[etapa] (e1) {Formularios físicos y redigitalización\\\cite{iranzo_mifcsheet_2026}};
+  \node[etapa, right=of e1] (e2) {SIG móviles de captura en campo\\\cite{15_Qfield_2024}, \cite{11_Georgieva_2025}};
+  \node[etapa, right=of e2] (e3) {Inventario y medición con teléfonos\\\cite{5_Ahamed_2023}, \cite{12_Sandim_André_2023}};
+  \node[etapa, right=of e3] (e4) {Captura sin conexión y sincronización con servidor\\\cite{bhoye_intelligent_2026}};
+  \node[local, below=of e1] (l1) {Aplicación web del arbolado de Loja (2023)\\\cite{4_Gonzalez_Jhonny_2023}};
+  \node[local, right=of l1] (l2) {Front-end móvil para inventario in situ (2024)\\\cite{8_Toledo_Iniguez_2024}};
+  \node[tic, right=9mm of l2] (t) {Este TIC (2026): captura offline-first, colaboración en estrella por LAN y sincronización diferida};
+  \draw[flecha] (e1) -- (e2);
+  \draw[flecha] (e2) -- (e3);
+  \draw[flecha] (e3) -- (e4);
+  \draw[flecha] (l1) -- (l2);
+  \draw[flecha] (l2) -- (t);
+  \draw[flecha] (e4.south) |- (t.east);
+  \node[rotate=90, anchor=south, font=\scriptsize\itshape] at ([xshift=-1mm]e1.west) {Evolución general};
+  \node[rotate=90, anchor=south, font=\scriptsize\itshape] at ([xshift=-1mm]l1.west) {Antecedentes en Loja};
+\end{tikzpicture}
+\caption{Evolución de la captura de datos del inventario y posición del TIC.}
+\label{fig:mt_evolucion}
+\end{figure}
+
+\subsection{Inventario colaborativo del arbolado urbano}
+
+El inventario colaborativo articula las observaciones de varios participantes sobre una misma unidad de registro. En el TIC, esa unidad es el árbol, que reúne información geográfica, dasométrica y fitosanitaria. La información dasométrica describe las dimensiones del árbol; la evaluación fitosanitaria registra su condición sanitaria, que en el arbolado viario se asocia con factores del propio árbol y de su espacio de plantación \cite{9_Tan_Shibata_2022}. Los estudios de medición con teléfonos y de captura móvil del estado de salud muestran que estas tareas se apoyan en tecnologías diferenciadas \cite{5_Ahamed_2023}, \cite{11_Georgieva_2025}. Por ello, la participación de varios especialistas exige relacionar sus contribuciones mediante una identificación común del árbol.
+
+El reporte ciudadano complementa el inventario al permitir comunicar incidencias observadas en el arbolado. Su información se distingue de los registros elaborados por especialistas, porque responde a participantes, propósitos y procedimientos de revisión diferentes.
+
+\subsection{Antecedentes del proyecto ArbolEC}
+
+En Loja, la aplicación web para la gestión del arbolado urbano constituye el antecedente del sistema institucional que organiza la información científica y técnica de los árboles de la ciudad \cite{4_Gonzalez_Jhonny_2023}. Este desarrollo se relaciona con el proyecto de investigación sobre dinámica de crecimiento y servicios ecosistémicos del arbolado urbano. El posterior front-end móvil para el inventario in situ aportó un antecedente de captura dentro del mismo proyecto \cite{8_Toledo_Iniguez_2024}. Estas experiencias delimitan el contexto de integración del TIC, cuyo alcance se concentra en la captura local, la colaboración entre especialistas y la sincronización diferida con ArbolEC.
+
+\section{Fundamentación teórica/conceptual}
+\label{sec:mt_conceptual}
+
+\subsection{Enfoque offline-first y sincronización diferida}
+
+El enfoque \textit{offline-first} sitúa la persistencia local como soporte de las operaciones que deben continuar cuando no existe conexión con los servicios remotos. La aplicación no depende de una respuesta del servidor para cada captura: conserva los datos en el dispositivo y gestiona después su intercambio. La arquitectura de operaciones móviles distingue esta administración local de la comunicación con los sistemas centrales \cite{arcgis_mobile_operations_overview}.
+
+La sincronización diferida transfiere los cambios cuando se dispone de conectividad con el servicio de destino. Para ello, el diseño distingue los registros pendientes, enviados y confirmados, y establece cómo se recupera una transferencia interrumpida. La Figura~\ref{fig:mt_offline} representa los componentes de este enfoque en el prototipo: la base local separa las tablas que replican el servidor de los registros pendientes, y un sincronizador, activado por el detector de conectividad, envía los pendientes y descarga solo los recursos cuya versión cambió.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=2mm]},
+  caja/.style={draw, rounded corners=2pt, align=center, fill=black!4, minimum height=9mm},
+  contenedor/.style={draw, dashed, rounded corners=4pt, inner sep=3mm}]
+  \node[caja, text width=3.2cm] (ui) {Interfaz de captura\\(asistente por pasos)};
+  \node[caja, text width=3.2cm, below=5mm of ui] (dom) {Servicios de dominio\\y validaciones};
+  \node[caja, text width=3.2cm, below=5mm of dom, minimum height=13mm] (db) {Base local SQLite\\(Drizzle ORM):\\tablas espejo y\\registros pendientes};
+  \node[contenedor, fit=(ui)(dom)(db), label={[font=\footnotesize\bfseries]above:Teléfono}] (tel) {};
+  \draw[<->] (ui) -- (dom);
+  \draw[<->] (dom) -- (db);
+  \node[caja, text width=2.4cm, right=1.7cm of db] (sync) {Sincronizador};
+  \node[caja, text width=2.4cm, above=9mm of sync] (det) {Detector de\\conectividad};
+  \draw[->] (det) -- node[right, font=\scriptsize, align=left]{Internet\\disponible} (sync);
+  \draw[->] ([yshift=1.5mm]db.east) -- node[above, font=\scriptsize]{pendientes} ([yshift=1.5mm]sync.west);
+  \draw[->] ([yshift=-1.5mm]sync.west) -- node[below, font=\scriptsize]{descargas} ([yshift=-1.5mm]db.east);
+  \node[caja, text width=2.5cm, right=2.6cm of sync] (api) {API ArbolEC\\(Node.js)};
+  \node[caja, text width=2.5cm, below=5mm of api] (mysql) {MySQL y archivos\\fotográficos};
+  \node[contenedor, fit=(api)(mysql), label={[font=\footnotesize\bfseries]above:Servidor central}] (srv) {};
+  \draw[<->] (api) -- (mysql);
+  \draw[->] ([yshift=1.5mm]sync.east) -- node[above, font=\scriptsize, align=center]{envío\\(HTTPS)} ([yshift=1.5mm]sync.east -| srv.west);
+  \draw[->] ([yshift=-1.5mm]sync.east -| srv.west) -- node[below, font=\scriptsize, align=center]{descarga\\por versiones} ([yshift=-1.5mm]sync.east);
+\end{tikzpicture}
+\caption{Componentes del enfoque offline-first con sincronización diferida.}
+\label{fig:mt_offline}
+\end{figure}
+
+Cuando un envío falla por una causa transitoria, como la pérdida de red o un error temporal del servidor, el registro se reintenta tras una espera que crece exponencialmente con el número de intento $k$:
+\begin{equation}
+t_k = 2^{\,k-1}\ \text{min}, \qquad k = 1, 2, \dots, 5,
+\label{eq:backoff}
+\end{equation}
+lo que produce esperas de 1, 2, 4, 8 y 16 minutos. Los errores definitivos, como un rechazo por falta de permisos, no se reintentan y dejan el registro marcado para revisión. El Algoritmo~\ref{alg:sync} formaliza el envío diferido adoptado; su implementación se documenta en el Capítulo~\ref{ch:resultados}.
+
+\begin{algorithm}[htbp]
+\caption{Envío diferido de registros pendientes con reintentos}
+\label{alg:sync}
+\begin{algorithmic}[1]
+\Require conexión a Internet disponible y contexto territorial (\textit{tenant}) activo
+\If{otra sincronización está en curso}
+  \State \Return \Comment{exclusión mutua}
+\EndIf
+\State $P \gets$ registros locales pendientes del \textit{tenant} cuyo siguiente intento ya venció
+\ForAll{$r \in P$}
+  \State enviar el árbol $r$ con su identificador único generado en el dispositivo
+  \If{el servidor acepta $r$ o ya lo tenía con ese identificador}
+    \State enviar las fotografías de $r$
+    \If{el servidor confirma las fotografías}
+      \State marcar $r$ como \textit{sincronizado}
+    \Else
+      \State marcar $r$ como \textit{fotografías pendientes}
+    \EndIf
+  \ElsIf{el error es transitorio}
+    \State $k_r \gets k_r + 1$; programar un reintento tras $t_{k_r}$ según la Ecuación~\eqref{eq:backoff}
+  \Else
+    \State marcar $r$ como \textit{requiere atención} \Comment{error definitivo}
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+En el prototipo se distinguen dos ámbitos de comunicación: el intercambio entre los dispositivos de la brigada mediante una red local y la sincronización posterior con el backend de ArbolEC. La colaboración puede realizarse sin Internet, pero requiere que los dispositivos mantengan conectividad dentro de la red local.
+
+\subsection{Arquitectura distribuida y topología estrella}
+
+La arquitectura propuesta distribuye la captura y el almacenamiento entre los dispositivos móviles participantes. En este TIC, la comunicación P2P se refiere al intercambio local entre esos dispositivos. Su organización lógica corresponde a una estrella: los clientes se comunican con un nodo coordinador, que recibe y reenvía las contribuciones de la sesión. A diferencia de una malla, en la que cada par de dispositivos mantiene una conexión, la estrella concentra la coordinación en un nodo (Figura~\ref{fig:mt_topologias}). En consecuencia, la desconexión del coordinador interrumpe el intercambio de la sesión, y el diseño debe diferenciar esa interrupción de la persistencia individual de los registros.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  tel/.style={draw, rounded corners=3pt, align=center, fill=black!4, minimum width=2.1cm, minimum height=1.1cm},
+  coord/.style={tel, very thick, fill=black!16},
+  par/.style={densely dashed, {Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}},
+  lan/.style={thick, {Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}}]
+  \begin{scope}
+    \node[tel] (m1) at (0,2.2) {Dispositivo 1};
+    \node[tel] (m2) at (-1.6,0) {Dispositivo 2};
+    \node[tel] (m3) at (1.6,0) {Dispositivo 3};
+    \draw[par] (m1) -- (m2);
+    \draw[par] (m1) -- (m3);
+    \draw[par] (m2) -- (m3);
+    \node[align=center, text width=5cm] at (0,-1.2) {(a) Malla P2P: cada par de dispositivos se comunica directamente.};
+  \end{scope}
+  \begin{scope}[xshift=8.2cm]
+    \node[coord] (c) at (0,1.5) {Coordinador (líder)\\georreferencial\\servidor TCP};
+    \node[tel] (d) at (-2.25,0) {Colaborador\\dasométrico};
+    \node[tel] (f) at (2.25,0) {Colaborador\\fitosanitario};
+    \node[draw, rounded corners=3pt, align=center, fill=black!10, minimum width=2.1cm] (s) at (0,3.3) {Plataforma ArbolEC};
+    \draw[lan] (c) -- (d);
+    \draw[lan] (c) -- (f);
+    \node[font=\scriptsize, align=center] at (0,0.15) {TCP sobre la\\LAN del líder};
+    \draw[densely dotted, -{Stealth[length=1.8mm]}] (c) -- node[right, font=\scriptsize, align=left]{sincronización diferida\\(con Internet)} (s);
+    \node[align=center, text width=5.4cm] at (0,-1.2) {(b) Estrella: los colaboradores se comunican solo con el coordinador.};
+  \end{scope}
+\end{tikzpicture}
+\caption{Topologías lógicas de comunicación entre dispositivos.}
+\label{fig:mt_topologias}
+\end{figure}
+
+El rol de coordinador pertenece a la organización de la comunicación y coexiste con una responsabilidad de captura, por lo que no constituye una especialidad forestal adicional. La distribución del trabajo entre dispositivos móviles también se estudia en la computación en el borde, donde una tarea puede ejecutarse en el propio dispositivo, en una estación base o en otro dispositivo cercano \cite{niu_distributed_2024}; en ArbolEC no se distribuye el cómputo, sino la captura. Las arquitecturas sin coordinador recurren a protocolos de consenso, y los protocolos asíncronos tolerantes a fallos bizantinos suelen suponer un conjunto fijo de nodos, de modo que admitir o retirar participantes exige mecanismos de reconfiguración \cite{zhu_anole_2026}. La estrella prescinde de ese consenso porque el coordinador decide la incorporación de los participantes; a cambio, presupone que los dispositivos de la brigada son confiables.
+
+\subsection{Comunicación TCP/IP y sockets móviles}
+
+TCP es un protocolo de transporte que proporciona un flujo de bytes fiable y ordenado entre aplicaciones \cite{RFC9293}. Como el flujo no conserva los límites de los mensajes, el protocolo de la aplicación debe establecer cómo se delimita cada mensaje y cómo se procesan los datos recibidos. La biblioteca \path{react-native-tcp-socket} permite crear clientes y servidores TCP en aplicaciones React Native \cite{ReactNativeTCPSocket} y sustenta la comunicación entre el coordinador y los demás dispositivos.
+
+La entrega de bytes y la persistencia de un registro son responsabilidades distintas: después de recibir un mensaje, la aplicación debe interpretarlo, validarlo y confirmar su almacenamiento. Además, un canal bidireccional persistente no incorpora por sí mismo protecciones de seguridad; el análisis de implementaciones de WebSockets mostró que su baja latencia obliga a añadir explícitamente mecanismos de protección \cite{15_Fu_García-Valls_2023}. En la brigada, esto supone definir qué dispositivos pueden unirse a la sesión y validar los mensajes antes de procesarlos.
+
+\subsection{Persistencia local con SQLite y Drizzle ORM}
+
+SQLite es un motor de base de datos integrado en la aplicación que conserva información estructurada en el dispositivo. Sus transacciones ofrecen atomicidad, consistencia, aislamiento y durabilidad (ACID) \cite{SQLiteIsTransactional}: las operaciones de una transacción se confirman o revierten en conjunto, se mantienen las restricciones definidas, las transacciones no interfieren entre sí y los cambios confirmados persisten. Estas propiedades sustentan la persistencia local, aunque la corrección de los datos depende también del esquema y de las validaciones de la aplicación.
+
+El mapeo objeto-relacional facilita la interacción entre las estructuras del programa y su representación en una base relacional \cite{Object-RelationalMappingasaPersistenceMechanismfor_ORM}. Drizzle ORM organiza el acceso a SQLite desde TypeScript y permite agrupar sentencias en transacciones \cite{DrizzleTransactions}. La elección del modelo de datos condiciona el equilibrio entre estructura y flexibilidad: las bases relacionales ofrecen consistencia y consultas estructuradas, mientras que las NoSQL manejan con mayor flexibilidad datos semiestructurados, por lo que se han propuesto integraciones híbridas \cite{ragunathan_integration_2025}. En ArbolEC, la base local y el servidor central son relacionales (SQLite y MySQL), de modo que la sincronización se realiza entre dos representaciones del mismo modelo.
+
+Las transacciones de SQLite corresponden a cada base local; la consolidación de información de varios teléfonos requiere reglas de comunicación y sincronización y no constituye una transacción atómica distribuida. Mantener propiedades ACID entre bases replicadas exige métodos específicos, cuyo rendimiento se ha comparado en sistemas como MongoDB y VoltDB \cite{Mazurova_Naboka_Shirokopetleva_2021}.
+
+\subsection{Consistencia eventual y prevención de conflictos}
+
+Durante la operación desconectada pueden existir versiones diferentes de un registro en los dispositivos y en el servidor. La consistencia eventual describe la convergencia de esas representaciones cuando se propagan los cambios y dejan de producirse nuevas modificaciones. Un conflicto aparece cuando dos participantes modifican la misma información antes de conocer la actualización del otro. Una forma de resolverlo es la política \textit{Last Write Wins} (LWW), que elige una versión ganadora según una marca temporal \cite{LWWPolicy}; sin embargo, depende de la sincronía de los relojes y descarta la versión perdedora.
+
+Una alternativa es prevenir el conflicto en lugar de resolverlo. Si $F$ es el conjunto de campos del registro de un árbol y $F_{\rho}$ el subconjunto que puede editar el rol $\rho$, basta con que los subconjuntos asignados a roles distintos no se superpongan:
+\begin{equation}
+F_{\rho_i} \cap F_{\rho_j} = \emptyset \qquad \text{para todo } \rho_i, \rho_j \in R,\ \rho_i \neq \rho_j,
+\label{eq:roles}
+\end{equation}
+donde $R$ es el conjunto de roles de la sesión (georreferencial, dasométrico y fitosanitario). Con esta partición, dos dispositivos no escriben el mismo campo y no se requiere una política temporal. El Algoritmo~\ref{alg:roles} formaliza el intercambio de cambios bajo esta regla, que es la adoptada por el prototipo.
+
+\begin{algorithm}[htbp]
+\caption{Intercambio de cambios por rol en la sesión colaborativa}
+\label{alg:roles}
+\begin{algorithmic}[1]
+\Procedure{Enviar}{$c, \rho, q$} \Comment{$c$: cambios locales; $\rho$: rol; $q$: ronda del árbol}
+  \State $\delta \gets \{\, x \in c : x \in F_{\rho} \,\}$ \Comment{solo campos del propio rol}
+  \State agrupar los cambios durante 400~ms y descartar $\delta$ si es idéntico al último enviado
+  \State enviar $(\delta, \rho, q)$ al coordinador
+\EndProcedure
+\Procedure{Recibir}{$m$}
+  \If{$m.q \neq$ ronda actual}
+    \State descartar $m$ \Comment{mensaje tardío de una ronda anterior}
+  \Else
+    \State aplicar al formulario compartido $\{\, x \in m.\delta : x \in F_{m.\rho} \,\}$
+    \If{el dispositivo es el coordinador}
+      \State reenviar $m$ a los demás integrantes
+    \EndIf
+  \EndIf
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Información geográfica, GeoJSON y Mapbox}
+
+Los SIG relacionan atributos descriptivos con posiciones y geometrías, y sus aplicaciones abarcan el modelado espacial, la integración con teledetección, la representación tridimensional y las plataformas en la nube \cite{Salihu_2025}. En dispositivos móviles permiten registrar observaciones en campo y representarlas espacialmente, con las posibilidades y restricciones que describen las revisiones de cartografía móvil \cite{Elhashash_Albanwan_Qin_2022}. GeoJSON es un formato de intercambio basado en JSON que usa coordenadas WGS84 en grados decimales, con longitud y latitud en ese orden \cite{RFC7946}; un árbol puede representarse como una geometría \textit{Point} vinculada a sus atributos.
+
+Mapbox es la tecnología cartográfica seleccionada y contempla la preparación de recursos para consultar mapas sin conexión \cite{MapboxOffline}. Capturar una coordenada y disponer de cartografía son capacidades diferentes: registrar una posición no requiere que el mapa esté visible, y visualizarla no certifica su exactitud. La forma de presentar la cartografía también interviene en su uso; se ha estudiado cómo el estilo de los puntos de referencia influye en el desempeño, la atención visual y el aprendizaje espacial durante la navegación \cite{Kapaj_Hilton_Lanini-Maggi_Fabrikant_2024}. El prototipo ofrece varios estilos de mapa, aunque su efecto sobre los usuarios no forma parte de la evaluación.
+
+\subsection{React Native, Expo y TypeScript}
+
+React Native permite desarrollar interfaces móviles mediante componentes y acceder a capacidades de la plataforma a través de integración nativa \cite{Docs_React_Native_2026}. Expo proporciona herramientas y bibliotecas para desarrollar, configurar y compilar estas aplicaciones, incluidos módulos de ubicación y captura multimedia \cite{Expo_Documentation}. TypeScript amplía JavaScript con definiciones de tipos que describen las estructuras de componentes y servicios \cite{ReactNativeTypeScript}; en el prototipo representa las entidades del inventario y los mensajes de sincronización, aunque el tipado estático no sustituye la validación de los datos recibidos por formularios o por la red.
+
+\subsection{Captura guiada, seguridad y permisos}
+
+Un asistente por pasos, o \textit{wizard}, organiza la captura en etapas y aplica validaciones antes de avanzar. En el prototipo, el recorrido comprende ubicación, información general, mediciones, evaluación fitosanitaria, riesgos y revisión final. La protección de la información abarca autenticación, autorización, almacenamiento de secretos y protección de los datos almacenados o transmitidos. SHA-256 produce un resumen criptográfico que permite comprobar cambios en una representación definida \cite{NIST_SHS_2015}; no es un cifrado reversible. Las fotografías, coordenadas y reportes se recopilan con permisos y finalidades definidos, limitando la identificación de participantes y dispositivos a lo necesario para el funcionamiento y la evaluación.
+
+\section{Fundamentación metodológica}
+\label{sec:mt_metodologica}
+
+\subsection{Modelo Espiral y análisis de riesgos}
+
+El modelo Espiral organiza el desarrollo mediante ciclos orientados por los riesgos del proyecto. Cada ciclo considera objetivos y alternativas, examina los riesgos relevantes, desarrolla o comprueba una solución y planifica el trabajo siguiente \cite{BoehmSpiral1988}. Su pertinencia para el TIC radica en que sus principales riesgos son técnicos y deben examinarse antes de la evaluación: la pérdida de datos por desconexión, la recepción de mensajes repetidos, los conflictos de edición y la recuperación de la sincronización.
+
+\subsection{Scrum y construcción incremental}
+
+Scrum es un marco de trabajo basado en el empirismo, la transparencia, la inspección y la adaptación. Organiza el trabajo en Sprints, ordena las necesidades del producto en un Product Backlog y produce incrementos que satisfacen una definición de terminado \cite{TheScrumGuide2020}. En el TIC, la priorización, la construcción incremental y la revisión de cada incremento apoyan el desarrollo de las funcionalidades móviles. Utilizar iteraciones o una lista de pendientes no equivale, por sí mismo, a implementar todos los elementos del marco.
+
+\subsection{Articulación del enfoque híbrido con los objetivos del TIC}
+
+Scrum organiza el trabajo en incrementos inspeccionables, pero no establece una etapa explícita de análisis de riesgos; el modelo Espiral sí la incorpora en cada ciclo. Por ello, el TIC combina ambos: el modelo Espiral gobierna la planificación, el análisis de riesgos y la evaluación, y Scrum gobierna la construcción y las iteraciones de validación. Las metodologías híbridas se han aplicado en otros proyectos tecnológicos, como la construcción de un laboratorio de servidores virtuales con enfoque educativo \cite{rdu_2022}.
+
+La Figura~\ref{fig:mt_hibrido} vincula este enfoque con las seis actividades planificadas. En el OE1, el diseño arquitectónico se rige por la planificación y el análisis de riesgos del modelo Espiral; el núcleo móvil se construye en Sprints; y la red colaborativa combina la revisión de cada Sprint con el prototipado del modelo Espiral. En el OE2, la definición de métricas corresponde a la planificación de la evaluación, las pruebas se organizan en iteraciones de validación y el análisis de impacto cierra el ciclo con la evaluación final. Cada actividad produce un entregable verificable que se presenta en el Capítulo~\ref{ch:resultados}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  node distance=9mm and 4mm,
+  act/.style={draw, rounded corners=2pt, align=center, text width=3.7cm, minimum height=2.35cm, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  esp/.style={act, fill=black!4},
+  scr/.style={act, fill=black!16},
+  mix/.style={act, fill=black!9},
+  flecha/.style={-{Stealth[length=2mm]}, thick}]
+  \node[esp] (a1) {\textbf{Diseño arquitectónico y especificación de requisitos}\\[2pt]Espiral: planificación y análisis de riesgos\\[2pt]\textit{Entregable:} diseño arquitectónico y diagramas UML};
+  \node[scr, right=of a1] (a2) {\textbf{Desarrollo del núcleo móvil y capa transaccional local}\\[2pt]Scrum: Sprints\\[2pt]\textit{Entregable:} código fuente con persistencia relacional embebida};
+  \node[mix, right=of a2] (a3) {\textbf{Implementación de la red colaborativa y generación del prototipo}\\[2pt]Scrum y Espiral: revisión y prototipado\\[2pt]\textit{Entregable:} APK habilitada para la interconexión};
+  \node[esp, below=of a1] (b1) {\textbf{Definición de métricas y plan de evaluación}\\[2pt]Espiral: planificación de la evaluación\\[2pt]\textit{Entregable:} plan de pruebas y matriz de indicadores};
+  \node[scr, right=of b1] (b2) {\textbf{Ejecución de pruebas de campo y recolección de muestras}\\[2pt]Scrum: iteraciones de validación\\[2pt]\textit{Entregable:} datos de prueba y bitácora técnica};
+  \node[esp, right=of b2] (b3) {\textbf{Análisis de impacto y elaboración del informe}\\[2pt]Espiral: evaluación final\\[2pt]\textit{Entregable:} informe de calidad de los datos};
+  \draw[flecha] (a1) -- (a2);
+  \draw[flecha] (a2) -- (a3);
+  \draw[flecha] (b1) -- (b2);
+  \draw[flecha] (b2) -- (b3);
+  \draw[flecha] (a3.south) -- ++(0,-4.5mm) -| (b1.north);
+  \node[rotate=90, anchor=south, font=\footnotesize\bfseries] at ([xshift=-1mm]a1.west) {OE1};
+  \node[rotate=90, anchor=south, font=\footnotesize\bfseries] at ([xshift=-1mm]b1.west) {OE2};
+  \node[esp, text width=1.6cm, minimum height=5mm, below=5mm of b1.south west, anchor=north west] (l1) {Espiral};
+  \node[scr, text width=1.6cm, minimum height=5mm, right=3mm of l1] (l2) {Scrum};
+  \node[mix, text width=1.6cm, minimum height=5mm, right=3mm of l2] (l3) {Combinado};
+\end{tikzpicture}
+\caption{Enfoque híbrido Espiral--Scrum aplicado a las actividades de los objetivos específicos.}
+\label{fig:mt_hibrido}
+\end{figure}
+
+La madurez del prototipo resultante se valora con la escala de niveles de preparación tecnológica (TRL), que describe nueve niveles: desde la observación de principios básicos (TRL~1) hasta un sistema probado en su entorno operativo (TRL~9) \cite{Mankins_TRL_2009}. Los niveles intermedios distinguen la validación de componentes en laboratorio (TRL~4), su validación en un entorno relevante (TRL~5) y la demostración de un prototipo en ese entorno (TRL~6). La asignación del nivel requiere contrastar las evidencias obtenidas con estos criterios, como se hace en la Discusión.
+
+\subsection{Indicadores de calidad de datos}
+
+ISO/IEC 25012 define un modelo de calidad para datos estructurados que incluye, entre otras, las características de completitud, consistencia, exactitud y trazabilidad \cite{ISO25012_2008}. El OE2 operacionaliza esas cuatro características y añade la duplicidad, relacionada con la unicidad de las entidades, como indicador propio. Las definiciones siguientes fijan el cálculo de cada indicador; las metas, las exclusiones y las reglas de aplicación se establecen en la Sección~\ref{sec:indicadores}.
+
+La completitud ($C$) es la proporción de campos esperados que contienen valores presentes y válidos, y la consistencia ($C_s$) es la proporción de registros evaluables que no presentan contradicciones con las reglas de integridad:
+\begin{equation}
+C = 100 \times \frac{F_{\mathrm{presentes}}}{F_{\mathrm{esperados}}},
+\qquad
+C_s = 100 \times \frac{R_{\mathrm{evaluables}} - R_{\mathrm{con\ contradicciones}}}{R_{\mathrm{evaluables}}},
+\label{eq:completitud_consistencia}
+\end{equation}
+donde $F_{\mathrm{presentes}}$ es el número de campos con valor válido, $F_{\mathrm{esperados}}$ el de campos que deberían registrarse, $R_{\mathrm{evaluables}}$ el de registros a los que se aplican las reglas y $R_{\mathrm{con\ contradicciones}}$ el de registros que incumplen al menos una.
+
+La exactitud geográfica se evalúa con la distancia geodésica $d_i$, en metros, entre la posición registrada por la aplicación y una referencia independiente para cada árbol $i$. La distancia se obtiene resolviendo el problema geodésico inverso sobre el elipsoide WGS84 \cite{Karney_Geodesics_2013}, y con ella se calculan el error medio y la raíz del error cuadrático medio:
+\begin{equation}
+E_{\mathrm{geo}} = \frac{1}{n}\sum_{i=1}^{n} d_i,
+\qquad
+RMSE = \sqrt{\frac{1}{n}\sum_{i=1}^{n} d_i^{2}},
+\label{eq:exactitud}
+\end{equation}
+donde $n$ es el número de pares de coordenadas válidos.
+
+La trazabilidad ($T$) es la proporción de registros esperados con una cadena de operaciones verificable desde su captura hasta su sincronización, y la duplicidad ($D$) es la proporción de copias excedentes entre los registros finales:
+\begin{equation}
+T = 100 \times \frac{R_{\mathrm{con\ cadena\ verificable}}}{R_{\mathrm{esperados}}},
+\qquad
+D = 100 \times \frac{R_{\mathrm{copias\ excedentes}}}{R_{\mathrm{finales}}},
+\label{eq:trazabilidad_duplicidad}
+\end{equation}
+donde, para cada grupo de $m$ registros que representan una misma observación, se contabilizan $m-1$ copias excedentes. La integridad se relaciona con la conservación de las restricciones y relaciones durante la captura, el almacenamiento y la transferencia; la coincidencia entre bases no basta para demostrarla, porque varios dispositivos podrían conservar el mismo dato incorrecto.
+
+\section{Trabajos relacionados}
+\label{sec:mt_trabajos}
+
+Los trabajos recientes sobre captura de datos del arbolado y sistemas con conectividad limitada pueden leerse como respuestas sucesivas a un mismo problema: llevar la captura al campo sin perder la calidad de los datos. Las primeras evaluaciones se concentraron en la exactitud de las aplicaciones individuales. En 2023, la comparación de tres aplicaciones de inventario con el método tradicional mostró que el área basal estimada no difería significativamente, aunque la exactitud variaba según el terreno y las características del rodal \cite{12_Sandim_André_2023}. Al año siguiente, el análisis crítico de QField valoró la usabilidad de un SIG móvil de código abierto para captura general \cite{15_Qfield_2024}, una herramienta que luego sostuvo el censo de 13\,017 alcorques de Roma mediante un protocolo replicable de 15 parámetros \cite{10_Rotella_Cimini_2026}. En la misma línea, un sistema basado en ArcGIS Field Maps registró el estado sanitario de 190 cinturones forestales con 31 campos específicos \cite{11_Georgieva_2025}. Estos trabajos consolidaron la captura digital y, a lo sumo, evaluaron la exactitud de las mediciones; ninguno abordó la colaboración simultánea de varios especialistas sobre un mismo registro.
+
+Un segundo grupo abordó la conectividad y la colaboración. La aplicación MIFCSheet incorporó captura sin conexión y validación automática para reducir los errores de transcripción \cite{iranzo_mifcsheet_2026}, y un sistema con Flutter, SQLite y FastAPI dio un paso más al informar un 98\,\% de completitud en 2\,500 árboles registrados por diez encuestadores \cite{bhoye_intelligent_2026}. Este último es el antecedente más cercano al TIC, aunque cada dispositivo sincroniza directamente con la nube y no consolida en campo los aportes de varios especialistas sobre un mismo árbol. La colaboración, en cambio, apareció en la cadena de adquisición agrícola que compartió observaciones georreferenciadas con precisión centimétrica mediante un servicio en red \cite{moinard_collaborative_2025}, y en el sistema participativo de Valdivia, que vinculó 642 árboles con reportes ciudadanos mediante identificadores persistentes \cite{veas-castillo_participatory_2026}. Ninguno de los dos abordó la coordinación de especialistas sin acceso a Internet.
+
+Desde los sistemas distribuidos, el consenso Hashgraph sobre marcos P2P alcanzó consistencia incluso con un 25\,\% de nodos maliciosos, a costa de mayor latencia o ancho de banda \cite{zhao_hashgraph_2025}, y la arquitectura CAMS-F Edge DTN mantuvo entre un 96 y un 99\,\% de disponibilidad con conectividad intermitente gracias a CRDT y canales oportunistas \cite{herrera_cams_2026}. Estos resultados confirman que la colaboración desconectada es viable, pero se obtuvieron en simulaciones o en dominios como la logística y la salud, y resuelven los conflictos fusionando réplicas. El TIC se diferencia en tres aspectos: evita los conflictos mediante la asignación exclusiva de campos por rol en lugar de fusionarlos, coordina la brigada en una red local en estrella sin Internet y evalúa con cinco indicadores de calidad los datos que produce el código real de la aplicación en escenarios controlados de desconexión. La Figura~\ref{fig:mt_trabajos} ubica los trabajos en estas tres líneas, con el aporte y el vacío de cada una, y la Tabla~\ref{tab:trabajos_relacionados} detalla la comparación en orden cronológico.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=12mm and 3mm,
+  linea/.style={draw, rounded corners=2pt, align=left, text width=4.5cm, inner sep=5pt, fill=black!4, anchor=north},
+  tic/.style={draw, very thick, rounded corners=2pt, align=center, text width=14.2cm, inner sep=6pt, fill=black!15},
+  flecha/.style={-{Stealth[length=2mm]}, thick}]
+  \node[linea] (g1) {\textbf{Captura digital individual}\\\cite{12_Sandim_André_2023}, \cite{15_Qfield_2024}, \cite{11_Georgieva_2025}, \cite{10_Rotella_Cimini_2026}\\[2pt]\textit{Aporte:} exactitud de mediciones y protocolos de censo con SIG móvil.\\[2pt]\textit{Vacío:} sin colaboración de varios especialistas sobre un mismo registro.};
+  \node[linea, right=of g1.north east, anchor=north west] (g2) {\textbf{Conectividad y colaboración}\\\cite{iranzo_mifcsheet_2026}, \cite{bhoye_intelligent_2026}, \cite{moinard_collaborative_2025}, \cite{veas-castillo_participatory_2026}\\[2pt]\textit{Aporte:} captura sin conexión, sincronización con servidor y observaciones compartidas.\\[2pt]\textit{Vacío:} sin coordinación de especialistas en campo sin Internet.};
+  \node[linea, right=of g2.north east, anchor=north west] (g3) {\textbf{Sistemas distribuidos}\\\cite{zhao_hashgraph_2025}, \cite{herrera_cams_2026}\\[2pt]\textit{Aporte:} consenso P2P y CRDT con conectividad intermitente.\\[2pt]\textit{Vacío:} evaluados en simulación o en otros dominios; fusionan réplicas.};
+  \path let \p1 = (g1.south), \p2 = (g2.south), \p3 = (g3.south),
+             \n1 = {min(\y1,\y2,\y3)} in coordinate (fondo) at (\x2,\n1);
+  \node[tic, below=10mm of fondo] (t) {\textbf{Este TIC:} asignación exclusiva de campos por rol, colaboración en estrella por LAN sin Internet, sincronización diferida con ArbolEC y evaluación con cinco indicadores de calidad sobre el código real.};
+  \foreach \g in {g1, g2, g3} {
+    \draw (\g.south) -- (\g.south |- fondo);
+    \draw[flecha] (\g.south |- fondo) -- (\g.south |- t.north);
+  }
+\end{tikzpicture}
+\caption{Líneas de trabajos relacionados y posición del TIC.}
+\label{fig:mt_trabajos}
+\end{figure}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+
+\begin{longtable}{@{}L{2.3cm}L{2.4cm}L{3.0cm}L{3.1cm}L{3.6cm}@{}}
+
+\caption{Comparación cronológica de trabajos relacionados con el TIC}
+\label{tab:trabajos_relacionados}\\
+
+\toprule
+Autor y año & Dominio y datos & Técnica & Métricas o evidencia & Limitación o diferencia con el TIC\\
+\midrule
+\endfirsthead
+
+\multicolumn{5}{l}{\small Tabla~\thetable. Continuación}\\
+\toprule
+Autor y año & Dominio y datos & Técnica & Métricas o evidencia & Limitación o diferencia con el TIC\\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{5}{r}{\small Continúa en la siguiente página}\\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+Sandim et al. (2023) \cite{12_Sandim_André_2023} &
+Rodales de pino marítimo y eucalipto &
+Aplicaciones Katam, Arboreal y Trestima frente al método tradicional &
+$R^2$, RMSE y sesgo; área basal sin diferencias significativas &
+Captura individual de variables dasométricas; no aborda colaboración ni sincronización.\\
+\addlinespace
+
+Maťašovská et al. (2024) \cite{15_Qfield_2024} &
+Captura de datos geoespaciales en campo &
+SIG móvil de código abierto QField &
+Evaluación cualitativa de usabilidad con casos de estudio &
+Herramienta genérica; no organiza brigadas por especialidad.\\
+\addlinespace
+
+Georgieva et al. (2025) \cite{11_Georgieva_2025} &
+Estado sanitario de 190 cinturones forestales &
+ArcGIS Field Maps con 31 campos &
+Prueba de junio a agosto de 2024; exportación a CSV, KML y GeoJSON &
+Plataforma comercial; valora ventajas operativas, no la calidad de los datos.\\
+\addlinespace
+
+Moinard et al. (2025) \cite{moinard_collaborative_2025} &
+Observaciones agrícolas georreferenciadas &
+GNSS-RTK de bajo costo, red Centipede y Mergin Maps &
+Precisión centimétrica; dos casos con miles de observaciones &
+Comparte mediante un servicio en red; no evalúa colaboración local sin Internet.\\
+\addlinespace
+
+Zhao y Fujita (2025) \cite{zhao_hashgraph_2025} &
+Marcos P2P SSB y libp2p &
+Consenso Hashgraph tolerante a fallos bizantinos &
+Consistencia, latencia y ancho de banda en simulaciones; hasta 25\,\% de nodos maliciosos &
+Evaluación simulada y genérica; no trata captura móvil de campo.\\
+\addlinespace
+
+Rotella et al. (2026) \cite{10_Rotella_Cimini_2026} &
+Censo de arbolado viario en Roma &
+Protocolo con QGIS y QField, 15 parámetros &
+13\,017 alcorques georreferenciados; diversidad y estructura &
+Se centra en el análisis del inventario, no en la arquitectura de captura.\\
+\addlinespace
+
+Iranzo et al. (2026) \cite{iranzo_mifcsheet_2026} &
+Inventario de vegetación &
+Aplicación web progresiva con captura sin conexión y validación &
+Reducción de errores de transcripción, sin cifras en el resumen &
+Captura individual; sin colaboración entre dispositivos.\\
+\addlinespace
+
+Bhoye et al. (2026) \cite{bhoye_intelligent_2026} &
+Plantaciones de árboles en cinco localidades &
+Flutter con SQLite sin conexión; FastAPI y PostgreSQL &
+2\,500 árboles; 98\,\% de completitud; verificación de 7 días a 2 horas &
+Cada dispositivo sincroniza con la nube; no consolida aportes de varios especialistas sobre un árbol.\\
+\addlinespace
+
+Herrera et al. (2026) \cite{herrera_cams_2026} &
+Logística rural y distribución sanitaria &
+CRDT, Bluetooth, Wi-Fi Direct y MQTT-SN &
+Disponibilidad de 96--99\,\% con conectividad intermitente &
+Fusiona réplicas con CRDT; el TIC previene conflictos con roles en estrella.\\
+\addlinespace
+
+Veas-Castillo et al. (2026) \cite{veas-castillo_participatory_2026} &
+Arborización por donación en Valdivia (Chile) &
+Aplicación web progresiva con identificadores persistentes y reporte ciudadano &
+642 árboles; 190 reportes; tasa de reporte de 29,6\,\% &
+Trazabilidad posterior a la donación; no aborda captura técnica colaborativa.\\
+
+\end{longtable}
+\endgroup
