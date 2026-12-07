@@ -32,6 +32,46 @@ Detalle de la bibliografía:
   - FIPS 180-4 pasó a informe técnico (antes se imprimía con comillas duplicadas).
   - Se unificaron las notas «consultado el…».
 
+## 0b. Revisión con el libro de requisitos y casos de uso de la UNL (3 de diciembre de 2026)
+
+Referencia: Chamba et al. (2025), *Análisis y diseño preliminar de software basado en el modelado de requisitos y casos de uso*. Está en la bibliografía como `Chamba_RequisitosCU_2025`.
+
+**Corregido en la tesis.**
+
+- **Metodología, Actividad 1 del OE1:**
+  - sigue el proceso del libro (requisitos → glosario → dominio → casos de uso → especificación) y lo cita;
+  - como evidencia de elicitación declara solo lo que consta en el Anexo A: la validación con el cliente y los prototipos iniciales.
+- **Resultados 7.1.1:**
+  - **Requisitos no funcionales:** tabla Código | Categoría | Descripción con el texto de los RNF01–RNF14 del documento de arquitectura. Se resolvió el antiguo `% PENDIENTE` de los RNF.
+  - **Glosario de términos del dominio:** Tabla 9, con 19 términos.
+  - **Lista de casos de uso con trazabilidad a los RF:** Tabla 11, con CU01–CU26.
+  - **Especificación de CU05 y CU12:** Tablas 12 y 13, con la plantilla del libro y en el formato acción del actor / respuesta del sistema.
+- **Diagramas de casos de uso:**
+  - generalización de actores: el líder y el colaborador son especializaciones del técnico de campo, y el administrador hereda del técnico;
+  - se quitaron los «include» que solo usaba un caso de uso: «Capturar ubicación y fotos», «Adjuntar 3 a 5 fotos» y los del inventario colaborativo;
+  - nombres sin paréntesis tipo menú;
+  - nuevo actor «Colaborador»;
+  - se eliminaron los cruces de líneas.
+- **Modelo de dominio:**
+  - se quitaron los conceptos de implementación (Registro local, Estado de sincronización, Formulario compartido, dirección de red, identificador del teléfono, archivos, mapa offline);
+  - los atributos tienen tipo y visibilidad;
+  - las asociaciones tienen nombre y multiplicidad;
+  - las referencias a otros conceptos («quién lo registró», «autor») pasaron a ser asociaciones con Usuario o Integrante.
+
+**Pendiente en los anexos (están firmados en Drive; solo los puedes cambiar tú).**
+
+- [ ] **Anexo B, requisitos funcionales:**
+  - Están escritos como historias de usuario («Como usuario investigador, quiero…») sin criterios de aceptación. El libro (p. 33) los exige para ese formato. La otra opción es reescribirlos como lista: «El sistema permitirá: Al técnico de campo, …».
+  - El texto de RF17 aparece repetido al final del bloque del investigador.
+- [ ] **Anexo B, requisitos no funcionales:**
+  - RNF13 dice que los conflictos se resuelven con LWW, pero el prototipo los evita con la edición por rol.
+  - Solo RNF06 tiene un umbral medible. El libro (p. 36–37) pide criterios verificables.
+- [ ] **Anexo B, requisitos que faltan:** no hay requisitos para la elección del tenant, el modo prueba, el trabajo en cadena, la bitácora, la atención de reportes, el aviso de nuevos reportes ni la asignación o descarte de reportes (CU02, CU04, CU13, CU14, CU20, CU21 y CU26).
+- [ ] **Anexo B, requisitos sin implementar:** RF03 (recuperar contraseña) y RF28 (solicitar cuenta) no están implementados (los enlaces de la pantalla de inicio no hacen nada), y RF02 lo está solo en parte. Decide si se implementan o se retiran.
+- [ ] **Anexo B, glosario:** mezcla tecnologías (React Native, SQLite, ORM, SHA-256) con términos del dominio. El libro (p. 67) pide solo términos del dominio. La tesis ya tiene un glosario del dominio (Tabla 9).
+- [ ] **Anexo B, modelo de dominio:** incluye atributos de implementación (`timestamp_local`, rutas locales de fotos, `ip_maestro`, contraseña con hash). El libro (p. 69) los excluye. Además, los nombres no coinciden con los de la tesis: Investigador y Maestro/Esclavo en el anexo, frente a Técnico de campo y Líder/Colaborador en la tesis.
+- [ ] **Anexo B, casos de uso:** solo tiene una descripción resumida. Conviene agregar las especificaciones con la plantilla del libro (p. 96–97); la tesis ya trae CU05 y CU12 como modelo.
+
 ## 1. Prueba con dispositivos reales (lo principal)
 
 Llena la plantilla `Plantilla_prueba_dispositivos_reales.docx` y pásamela con:

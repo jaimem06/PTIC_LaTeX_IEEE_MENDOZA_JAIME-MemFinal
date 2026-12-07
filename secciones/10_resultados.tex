@@ -57,36 +57,113 @@ RF29 & Reporte ciudadano & Comunicación de incidencias georreferenciadas del ar
 \end{longtable}
 \endgroup
 
-La Tabla~\ref{tab:rnf_oe1} agrupa los requisitos no funcionales según el atributo de calidad que regulan.
+La Tabla~\ref{tab:rnf_oe1} transcribe los requisitos no funcionales del documento de arquitectura, agrupados por el atributo de calidad que regulan. Solo RNF06 fija un umbral medible (90\,\% de disponibilidad), que es un objetivo de diseño y no un valor medido; los demás se verifican por la presencia de la característica en el prototipo.
 
-% PENDIENTE: si se desea una fila por requisito, copiar el enunciado exacto de RNF01--RNF14 desde el documento de arquitectura (\refanexo{arquitectura}).
 \begingroup
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}L{2.4cm}L{3.6cm}L{8.3cm}@{}}
-\caption{Agrupación de requisitos no funcionales}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{1.5cm}L{2.6cm}L{10.2cm}@{}}
+\caption{Requisitos no funcionales}
 \label{tab:rnf_oe1}\\
 \toprule
-Códigos & Atributo de calidad & Condición definida\\
+\textbf{Código} & \textbf{Categoría} & \textbf{Descripción}\\
 \midrule
 \endfirsthead
 \toprule
-Códigos & Atributo de calidad & Condición definida\\
+\textbf{Código} & \textbf{Categoría} & \textbf{Descripción}\\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-RNF01--RNF04 & Usabilidad & Interacción con la aplicación y captura guiada del registro por pasos.\\
+RNF01 & Usabilidad & La interfaz de usuario debe ser intuitiva y fácil de usar.\\
 \addlinespace
-RNF05--RNF07 & Disponibilidad & Operación de la aplicación y disponibilidad del servicio. RNF06 fija un objetivo de disponibilidad del 90\,\% como criterio de diseño; no es un valor medido.\\
+RNF02 & Usabilidad & La interfaz de usuario debe poseer un diseño «responsive», en lo que sea posible, a fin de garantizar la adecuada visualización en múltiples dispositivos (tabletas y teléfonos inteligentes).\\
 \addlinespace
-RNF08--RNF10 & Desempeño & Condiciones de desempeño de la aplicación en el dispositivo.\\
+RNF03 & Usabilidad & La aplicación debe proporcionar mensajes de aviso y de inconvenientes que sean informativos y orientados al usuario final.\\
 \addlinespace
-RNF11--RNF12 & Seguridad e integridad & Control de acceso por roles e integridad transaccional de la base de datos local.\\
+RNF04 & Usabilidad & Garantizar el fácil uso de la gran cantidad de campos a ingresar mediante un asistente (wizard) que divida las tareas en pasos.\\
 \addlinespace
-RNF13 & Consistencia entre dispositivos & Tratamiento de los conflictos del inventario colaborativo. Se evitan mediante la edición por secciones según el rol, sin política de última escritura (Sección~\ref{sec:res_roles}).\\
+RNF05 & Disponibilidad & Garantizar la operatividad total del registro y almacenamiento de datos en entornos sin conexión a Internet, sincronizando la información automáticamente con el servidor central al restablecerse la conectividad.\\
 \addlinespace
-RNF14 & Operabilidad offline & Captura y almacenamiento de registros sin conexión a Internet.\\
+RNF06 & Disponibilidad & El sistema debe estar disponible el 90\,\% del tiempo con conexión hacia el servidor centralizado, excluyendo tiempos de mantenimiento planificados.\\
+\addlinespace
+RNF07 & Disponibilidad & El sistema debe estar disponible dentro de las tiendas de aplicaciones para Android.\\
+\addlinespace
+RNF08 & Rendimiento & Se requiere optimizar la configuración del servidor, incluyendo la realización de pruebas de estrés para asegurar su robustez.\\
+\addlinespace
+RNF09 & Rendimiento & La descarga de la base de datos debe ser asíncrona para evitar bloqueos en la interfaz de usuario al seleccionar árboles.\\
+\addlinespace
+RNF10 & Rendimiento & El sistema debe implementar técnicas de compresión y carga optimizada para imágenes de alta resolución, garantizando que el rendimiento y la fluidez de la interfaz no se vean afectados.\\
+\addlinespace
+RNF11 & Seguridad & El sistema debe implementar la autorización del uso de los módulos a los usuarios a través de roles y permisos.\\
+\addlinespace
+RNF12 & Seguridad & La aplicación debe cuidar la integridad de las transacciones (ACID) en el registro offline para prevenir la corrupción de la base de datos local.\\
+\addlinespace
+RNF13 & Consistencia & Resolver conflictos de sincronización diferida aplicando la política de «Última Escritura Gana» (LWW) basada en marcas de tiempo UNIX.\\
+\addlinespace
+RNF14 & Operabilidad & El sistema debe garantizar la operatividad en modo offline a través de una arquitectura offline-first que aplique a todos los flujos, sin depender de configuraciones específicas del usuario.\\
+\end{longtable}
+\endgroup
+
+RNF13 conserva en el documento la política de última escritura, pero la implementación no la aplica: los conflictos se evitan con la edición por secciones según el rol (Sección~\ref{sec:res_roles}).
+
+La Tabla~\ref{tab:glosario} define los términos del dominio que usan los requisitos, el modelo del dominio y los casos de uso, para que los especialistas forestales y los desarrolladores compartan un mismo vocabulario.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{3.6cm}L{10.7cm}@{}}
+\caption{Glosario de términos del dominio}
+\label{tab:glosario}\\
+\toprule
+\textbf{Término} & \textbf{Definición}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Término} & \textbf{Definición}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Árbol & Individuo del arbolado urbano inventariado. Se identifica con un código único y con una placa con código QR instalada en campo.\\
+\addlinespace
+Brigada & Grupo de hasta tres especialistas que inventaría un mismo árbol; cada integrante se encarga de una sección del registro.\\
+\addlinespace
+Líder de brigada & Técnico de campo que crea la sesión colaborativa, asigna los roles, consolida los aportes y guarda el árbol en su teléfono. Siempre asume el rol georreferencial.\\
+\addlinespace
+Colaborador & Técnico de campo que se une a la sesión del líder y completa la sección de su rol.\\
+\addlinespace
+Rol en la sesión & Especialidad asignada a cada integrante (georreferencial, dasométrico o fitosanitario). Define los campos que puede escribir.\\
+\addlinespace
+Sesión colaborativa & Trabajo conjunto y temporal de la brigada sobre la red local del líder, sin conexión a Internet.\\
+\addlinespace
+Árbol en cola & Árbol que la brigada trabaja dentro de una sesión en cadena antes de guardarlo.\\
+\addlinespace
+Observación de bitácora & Nota que escribe un integrante durante la sesión, con su autor, su rol y la fecha.\\
+\addlinespace
+Municipio (tenant) & Institución cliente de la plataforma. Cada técnico trabaja en los municipios que tiene asignados.\\
+\addlinespace
+Sitio & Lugar público donde se ubican los árboles, como un parque o una avenida. Se divide en secciones consecutivas.\\
+\addlinespace
+Georreferenciación & Asignación de coordenadas (latitud y longitud) a un árbol mediante el GPS o el mapa.\\
+\addlinespace
+Dasometría & Medición de las dimensiones del árbol, como el diámetro a la altura del pecho (DAP), la altura y la copa.\\
+\addlinespace
+Estado fitosanitario & Condición de salud del árbol: enfermedades, plagas y su ubicación.\\
+\addlinespace
+Característica & Valor medido de un árbol (coordenadas, DAP, altura, copa…), definido por un tipo con su unidad de medida.\\
+\addlinespace
+Inconveniente & Problema observado en un árbol (enfermedad, plaga, problema físico o riesgo), clasificado por tipo y categoría.\\
+\addlinespace
+Taxonomía & Clasificación biológica del árbol por familia y especie, con sus nombres comunes.\\
+\addlinespace
+Borrador & Registro de un árbol guardado sin completar los campos obligatorios. Permanece en el teléfono y no se envía al servidor.\\
+\addlinespace
+Sincronización diferida & Envío al servidor de los registros guardados en el teléfono cuando se recupera la conexión a Internet.\\
+\addlinespace
+Reporte ciudadano & Aviso de un problema en un árbol que envía un ciudadano sin cuenta. Un usuario del municipio lo atiende hasta resolverlo o descartarlo.\\
 \end{longtable}
 \endgroup
 
@@ -125,7 +202,7 @@ Secuencia & Intercambio de mensajes en la captura offline, el inventario colabor
 
 \paragraph{Modelo de casos de uso}
 
-El modelo de casos de uso considera cuatro actores. El técnico de campo registra y gestiona el inventario; el administrador dispone de sus mismas operaciones y, además, asigna o descarta los reportes ciudadanos; el ciudadano sin cuenta consulta el arbolado y reporta problemas; y la plataforma ArbolEC participa como sistema externo («system») que autentica, publica catálogos, recibe los registros y gestiona los reportes. En el inventario colaborativo, un técnico actúa como líder de brigada: crea el grupo, incorpora a los colaboradores y les asigna un rol.
+El modelo de casos de uso distingue actores primarios y secundarios. Los primarios son el técnico de campo, que registra y gestiona el inventario; el líder de brigada y el colaborador, que son técnicos de campo con un papel en el inventario colaborativo y se representan como especializaciones suyas; el administrador, que hereda las operaciones del técnico y además asigna o descarta los reportes ciudadanos; y el ciudadano, que consulta el arbolado y reporta problemas sin una cuenta. Los secundarios son sistemas externos («system»): la plataforma ArbolEC, que autentica, publica catálogos, recibe los registros y gestiona los reportes, y el servicio de notificaciones. Cada caso de uso se nombra con un verbo en infinitivo; «include» se usa solo para pasos que comparten varios casos de uso y «extend», para comportamientos opcionales.
 
 La Figura~\ref{fig:cu-sesion} muestra el inicio de sesión, la preparación del tenant y el registro individual de un árbol.
 
@@ -136,7 +213,7 @@ La Figura~\ref{fig:cu-sesion} muestra el inicio de sesión, la preparación del 
 \label{fig:cu-sesion}
 \end{figure}
 
-La Figura~\ref{fig:cu-colab} muestra el inventario colaborativo: el líder crea el grupo y asigna los roles, y cada colaborador completa la sección de su rol.
+La Figura~\ref{fig:cu-colab} muestra el inventario colaborativo: el líder crea el grupo, asigna los roles y registra el árbol del grupo; el colaborador se une por código QR, y ambos completan la sección de su rol.
 
 \begin{figure}[H]
 \centering
@@ -159,13 +236,127 @@ La Figura~\ref{fig:cu-ciudadano} muestra la consulta pública, el reporte ciudad
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/casos-uso-4-ciudadano-administrador.png}
-\caption{Casos de uso: ciudadano sin cuenta y administrador.}
+\caption{Casos de uso: ciudadano y administrador.}
 \label{fig:cu-ciudadano}
 \end{figure}
 
+La Tabla~\ref{tab:lista_cu} relaciona cada caso de uso con sus actores y con los requisitos funcionales que cubre.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}L{1.1cm}L{4.8cm}L{4.4cm}L{4.0cm}@{}}
+\caption{Lista de casos de uso y trazabilidad con los requisitos}
+\label{tab:lista_cu}\\
+\toprule
+\textbf{ID} & \textbf{Caso de uso} & \textbf{Actores} & \textbf{Requisitos}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Caso de uso} & \textbf{Actores} & \textbf{Requisitos}\\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{@{}p{14.3cm}@{}}{\textsuperscript{a}\,Solo en parte: la versión evaluada exige el cambio de contraseña en el primer ingreso, pero no permite editar el perfil. \textsuperscript{b}\,Funcionalidad implementada sin requisito funcional en el documento de arquitectura.}\\
+\bottomrule
+\endlastfoot
+CU01 & Iniciar sesión & Técnico de campo; Plataforma ArbolEC & RF01, RF02\textsuperscript{a}\\
+CU02 & Elegir el tenant de trabajo & Técnico de campo & ---\textsuperscript{b}\\
+CU03 & Preparar modo offline & Técnico de campo; Plataforma ArbolEC & RNF05, RNF14\\
+CU04 & Usar modo prueba & Técnico de campo & ---\textsuperscript{b}\\
+CU05 & Registrar nuevo árbol & Técnico de campo & RF04--RF10, RF13--RF15\\
+CU06 & Guardar como borrador & Técnico de campo & RF10\\
+CU07 & Agregar familia, especie o nombre común & Técnico de campo & RF22\\
+CU08 & Revisar y validar los campos obligatorios & Técnico de campo & RF09\\
+CU09 & Crear grupo y asignar roles & Líder de brigada & RF17, RF19\\
+CU10 & Unirse al grupo por código QR & Colaborador & RF18\\
+CU11 & Completar la sección de su rol & Técnico de campo (líder o colaborador) & RF19, RF20\\
+CU12 & Registrar árbol en inventario colaborativo & Líder de brigada & RF21\\
+CU13 & Trabajar varios árboles en cadena y guardarlos juntos & Líder de brigada & ---\textsuperscript{b}\\
+CU14 & Anotar en la bitácora de observaciones & Técnico de campo (líder o colaborador) & ---\textsuperscript{b}\\
+CU15 & Gestionar mis registros & Técnico de campo & RF10\\
+CU16 & Sincronizar registros con el servidor & Técnico de campo; Plataforma ArbolEC & RF10\\
+CU17 & Consultar inventario del cantón & Técnico de campo & RF12, RF16, RF26\\
+CU18 & Editar árbol existente & Técnico de campo & RF11, RF16\\
+CU19 & Corregir un árbol devuelto para revisión & Técnico de campo & RF11\\
+CU20 & Atender reporte asignado & Técnico de campo; Plataforma ArbolEC & ---\textsuperscript{b}\\
+CU21 & Recibir aviso de nuevos reportes & Técnico de campo; Servicio de notificaciones & ---\textsuperscript{b}\\
+CU22 & Explorar mapa público & Ciudadano & RF23, RF26, RF27\\
+CU23 & Escanear código QR del árbol & Ciudadano & RF24\\
+CU24 & Consultar ficha del árbol & Ciudadano & RF25\\
+CU25 & Reportar problema de un árbol & Ciudadano; Plataforma ArbolEC & RF29\\
+CU26 & Asignar o descartar reportes & Administrador; Plataforma ArbolEC & ---\textsuperscript{b}\\
+\end{longtable}
+\endgroup
+
+La trazabilidad muestra dos tipos de diferencia entre el documento de arquitectura y el prototipo. Por un lado, RF03 (recuperar la contraseña) y RF28 (solicitar una cuenta) no tienen caso de uso: en la versión evaluada, sus enlaces en la pantalla de inicio de sesión no tienen funcionalidad, y RF02 se cubre solo en parte. Por otro, siete casos de uso implementados no tienen requisito funcional en el documento: la elección del tenant, el modo prueba, el trabajo en cadena, la bitácora, la atención de reportes, el aviso de nuevos reportes y su asignación o descarte. Estos casos revelan requisitos que deben incorporarse a la especificación.
+% PENDIENTE: actualizar los documentos de requisitos (Anexos A y B) con los requisitos de CU02, CU04, CU13, CU14, CU20, CU21 y CU26, y decidir si RF03 y RF28 se implementan o se retiran.
+
+Las Tablas~\ref{tab:esp_cu05} y~\ref{tab:esp_cu12} especifican los dos casos de uso centrales del inventario, con las acciones del actor y las respuestas del sistema. Sus pasos coinciden con los diagramas de secuencia de las Figuras~\ref{fig:sec-registro} y~\ref{fig:sec-colab-guardado}.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}L{7.1cm}L{7.2cm}@{}}
+\caption{Especificación del caso de uso CU05 Registrar nuevo árbol}
+\label{tab:esp_cu05}\\
+\toprule
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{ID y nombre:} CU05. Registrar nuevo árbol.}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Prioridad:} Alta.}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Requisitos:} RF04--RF10, RF13--RF15.}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Actor primario:} Técnico de campo.}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Descripción:} El técnico registra un árbol nuevo sin conexión a Internet; el árbol queda pendiente de sincronizar con la plataforma.}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Precondición:} El técnico inició sesión, eligió un tenant preparado para trabajar sin Internet e ingresó a la pantalla \textbf{Registrar Árbol}.}\\
+\midrule
+\multicolumn{2}{@{}c@{}}{\textbf{Curso normal de eventos}}\\
+\midrule
+\textbf{Acciones del técnico de campo} & \textbf{Acciones del sistema}\\
+\midrule
+1. Completa los cinco pasos del formulario de la pantalla \textbf{Registrar Árbol}: ubicación, información visual e identificación, mediciones, estado fitosanitario y riesgos. & \\
+2. Selecciona \textbf{Registrar}. & 3. Verifica los campos obligatorios.\newline 4. Verifica las medidas: la altura comercial no supera la altura total.\newline 5. Verifica que exista un cantón de trabajo activo.\newline 6. Guarda el árbol con un identificador único y el estado pendiente de envío.\newline 7. Guarda el sitio, las mediciones, el estado fitosanitario y las fotografías.\newline 8. Muestra el árbol registrado en \textbf{Mis Registros}, sección \textbf{Pendientes}.\\
+\midrule
+\multicolumn{2}{@{}l@{}}{\textbf{Curso alterno de eventos}}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{A. Datos incompletos o medidas inválidas. A3--A4. El sistema muestra la lista de campos por corregir y no registra el árbol.}\\
+\midrule
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Postcondición:} Árbol guardado en la base local del teléfono, pendiente de sincronizar con la plataforma.}\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}L{7.1cm}L{7.2cm}@{}}
+\caption{Especificación del caso de uso CU12 Registrar árbol en inventario colaborativo}
+\label{tab:esp_cu12}\\
+\toprule
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{ID y nombre:} CU12. Registrar árbol en inventario colaborativo.}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Prioridad:} Alta.}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Requisitos:} RF21.}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Actor primario:} Líder de brigada.}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Descripción:} El líder consolida en su teléfono los aportes de la brigada sobre un árbol y lo guarda sin conexión a Internet.}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Precondición:} El líder creó el grupo y asignó los roles (CU09); los colaboradores se unieron (CU10) y completaron la sección de su rol (CU11).}\\
+\midrule
+\multicolumn{2}{@{}c@{}}{\textbf{Curso normal de eventos}}\\
+\midrule
+\textbf{Acciones del líder de brigada} & \textbf{Acciones del sistema}\\
+\midrule
+1. Selecciona \textbf{Registrar árbol}. & 2. Espera a que terminen de llegar los últimos cambios de los colaboradores.\newline 3. Guarda en la base local del líder el árbol con los aportes de todos, pendiente de enviar al servidor.\newline 4. Envía a los colaboradores el aviso del siguiente árbol.\newline 5. Limpia el formulario y descarta los cambios del árbol anterior en cada teléfono.\newline 6. Muestra el mensaje \textbf{Árbol registrado}.\\
+\midrule
+\multicolumn{2}{@{}l@{}}{\textbf{Curso alterno de eventos}}\\
+\multicolumn{2}{@{}p{14.3cm}@{}}{A. Colaborador desconectado. A2. Cuando el colaborador recupera la red local o vuelve a unirse, reenvía su sección completa y el sistema la incorpora antes de guardar.}\\
+\midrule
+\multicolumn{2}{@{}p{14.3cm}@{}}{\textbf{Postcondición:} Árbol con las secciones de todos los roles guardado en el teléfono del líder, pendiente de sincronizar con la plataforma.}\\
+\bottomrule
+\end{longtable}
+\endgroup
+
 \paragraph{Modelo de dominio}
 
-El modelo de dominio usa la notación del diagrama de clases de UML en el nivel conceptual: cada concepto muestra su nombre y sus atributos principales, sin tipos ni operaciones. Este nivel permite que los especialistas forestales validen el vocabulario del inventario y sirve de base al esquema de datos. El modelo se dividió en una vista general y seis bloques; las clases grises con borde discontinuo remiten a otro bloque, y la descripción de cada clase está en el \refanexo{arquitectura}.
+El modelo de dominio usa la notación del diagrama de clases de UML y representa solo conceptos del mundo real del inventario, sin conceptos de implementación como la base de datos local, los formularios o la red. Cada clase muestra sus atributos con visibilidad y tipo (por ejemplo, \texttt{- nombre: texto}); las asociaciones se nombran con un verbo e indican su multiplicidad, el rombo relleno indica composición y la navegabilidad es en ambos sentidos. El modelo está dirigido a los especialistas forestales, que validan el vocabulario del inventario, y a los desarrolladores, que lo usan como base del esquema de datos. Se dividió en una vista general y seis bloques; las clases grises con borde discontinuo remiten a otro bloque, y sus términos se definen en el glosario (Tabla~\ref{tab:glosario}).
 
 La Figura~\ref{fig:dominio} presenta la vista general de los seis bloques y sus relaciones.
 
@@ -176,21 +367,21 @@ La Figura~\ref{fig:dominio} presenta la vista general de los seis bloques y sus 
 \label{fig:dominio}
 \end{figure}
 
-La Figura~\ref{fig:dominio-territorio} muestra el territorio (país, provincia, cantón y parroquia), el municipio cliente y la asignación de usuarios.
+La Figura~\ref{fig:dominio-territorio} muestra el territorio (país, provincia, cantón y parroquia), el municipio y la asignación de usuarios.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/dominio-2-territorio-organizacion.png}
-\caption{Modelo de dominio: territorio, municipio cliente y asignación de usuarios.}
+\caption{Modelo de dominio: territorio, municipio y asignación de usuarios.}
 \label{fig:dominio-territorio}
 \end{figure}
 
-La Figura~\ref{fig:dominio-arbol} muestra el árbol con su taxonomía y el registro local que espera ser enviado a la plataforma.
+La Figura~\ref{fig:dominio-arbol} muestra el árbol con sus fotografías, su especie y el usuario que lo registra.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{images/resultados/diagramas/dominio-3-arbol-taxonomia.png}
-\caption{Modelo de dominio: árbol, taxonomía y registro local pendiente de envío.}
+\caption{Modelo de dominio: árbol y taxonomía.}
 \label{fig:dominio-arbol}
 \end{figure}
 
@@ -212,7 +403,7 @@ La Figura~\ref{fig:dominio-mediciones} muestra las mediciones y los inconvenient
 \label{fig:dominio-mediciones}
 \end{figure}
 
-La Figura~\ref{fig:dominio-sesion} muestra la sesión colaborativa con sus integrantes, roles, formulario compartido, cola de árboles y bitácora.
+La Figura~\ref{fig:dominio-sesion} muestra la sesión colaborativa con sus integrantes, sus roles, la cola de árboles y la bitácora, y el árbol que se registra al guardar.
 
 \begin{figure}[H]
 \centering
@@ -1182,7 +1373,7 @@ B (30 s) & 240 & 1\,703 & 240 & 0 & 5,7 & 0 & 339\\
 \end{longtable}
 \endgroup
 
-En la condición B cada árbol tuvo un corte. En total, los colaboradores escribieron 1\,703 campos sin conexión, en 240 de los 240 árboles. El colaborador se reconectó solo en todos los casos, y el líder esperó en promedio 5,7~segundos tras el aviso de fin, frente a 5,0 en la condición A. En la sincronización, los fallos inyectados obligaron a 99 reintentos en cada condición principal (339 intentos para 240 árboles), y todos los registros se enviaron dentro del límite de cinco intentos.
+En la condición B cada árbol tuvo un corte. En total, los colaboradores escribieron 1\,703 campos sin conexión, repartidos en los 240 árboles. El colaborador se reconectó solo en todos los casos, y el líder esperó en promedio 5,7~segundos tras el aviso de fin, frente a 5,0 en la condición A. En la sincronización, los fallos inyectados obligaron a 99 reintentos en cada condición principal (339 intentos para 240 árboles), y todos los registros se enviaron dentro del límite de cinco intentos.
 
 \subsubsection{Prueba con dispositivos reales}
 \label{sec:res_real}
